@@ -4,8 +4,11 @@ Play a cartoon break in your browser. Guess the silhouette in 15 seconds, or
 let the buzzer check the name you've typed. A single typo counts when it
 identifies only one answer.
 
-Sound starts muted. Use the speaker button for the channel change, final
-three ticks and reveal. Animations respect your device's reduced motion setting.
+Sound starts muted. Turn on the speaker before you play to hear an original
+musical question, three final ticks and an answering fanfare, even on a miss.
+The music is synthesized in the browser. The silhouette appears immediately
+and the color reveal starts on submission or at the buzzer. Animations respect
+your device's reduced motion setting.
 
 This prototype uses seven original animal illustrations. Everyone gets the
 same daily round at midnight UTC. Results stay in the current browser; practice

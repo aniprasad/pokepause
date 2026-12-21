@@ -4,7 +4,7 @@
   import { animalNames, puzzleFor } from './animals'
   import { DAY_MS, ROUND_MS, matchesGuess, shareText, streak, utcDay, type Result, type Scores } from './game'
   import { loadScores, saveScores } from './progress'
-  import { chime } from './sound'
+  import { ACCENT_MS, createSoundtrack } from './sound'
   import Icon from './Icon.svelte'
   import Spotlight from './Spotlight.svelte'
   import TitleCard from './TitleCard.svelte'
@@ -35,7 +35,11 @@
   let prepared = $state('')
   let loadFailed = $state(false)
   let viewport = $state(window.visualViewport?.height ?? window.innerHeight)
+  let keyboardOpen = $state(false)
+  const compact = $derived(viewport < 600 && (playing || keyboardOpen || viewport < 300))
+  const supportsSound = typeof AudioContext !== 'undefined'
   let audio = $state<AudioContext>()
+  const playCue = $derived(audio && createSoundtrack(audio))
   let soundError = $state(false)
   let shareMessage = $state('')
   let dialog: HTMLDialogElement
@@ -56,6 +60,8 @@
 
   function resize() {
     viewport = window.visualViewport?.height ?? window.innerHeight
+    // Keep the reveal in the available space while the keyboard slides away.
+    keyboardOpen = window.innerHeight - viewport > 48
   }
 
   onMount(() => {
@@ -103,14 +109,14 @@
       deadline = Date.now() + ROUND_MS
     })
     field?.focus({ preventScroll: true })
-    chime(audio, 'tune')
+    playCue?.('question')
   }
 
   function updateClock() {
     const previous = seconds
     remaining = Math.max(0, deadline - Date.now())
     if (!remaining) finish()
-    else if (seconds <= 3 && seconds < previous) chime(audio, 'tick')
+    else if (seconds <= 3 && seconds < previous) playCue?.('tick')
   }
 
   function finish() {
@@ -134,7 +140,7 @@
         }
       }
     }
-    chime(audio, scored.solved ? 'solved' : 'missed')
+    playCue?.('answer')
   }
 
   function showPanel(next: 'help' | 'stats') {
@@ -151,7 +157,7 @@
         const context = new AudioContext()
         await context.resume()
         audio = context
-        chime(audio, 'on')
+        playCue?.('on')
       }
     } catch (error) {
       if (!(error instanceof DOMException)) throw error
@@ -181,15 +187,27 @@
 <svelte:window onresize={resize} onfocus={refreshDay} />
 <svelte:document onvisibilitychange={refreshDay} />
 
-<div class={['page', { compact: playing && viewport < 600 }]} style:--height="{viewport}px">
+<div
+  class={['page', { asking: playing, compact, tiny: playing && viewport < 290 }]}
+  style:--height="{viewport}px"
+  style:--accent="{ACCENT_MS}ms"
+>
   <header>
     <div class="wordmark">
       <img src={logo} alt="" width="54" height="54" />
       <span>Poké<span>Pause</span></span>
     </div>
     <div class="tools">
-      <button class="icon" aria-label="Sound" title="Sound" aria-pressed={!!audio} disabled={soundError || typeof AudioContext === 'undefined'} onclick={toggleSound}>
+      <button
+        class="icon sound"
+        aria-label="Sound"
+        title={!supportsSound || soundError ? 'Sound unavailable' : audio ? 'Mute sound' : 'Turn on music and sound'}
+        aria-pressed={!!audio}
+        disabled={soundError || !supportsSound}
+        onclick={toggleSound}
+      >
         <Icon name={audio ? 'sound' : 'mute'} />
+        <span aria-hidden="true">Sound {audio ? 'on' : 'off'}</span>
       </button>
       <button class="icon" aria-label="Daily stats" title="Daily stats" disabled={playing} onclick={() => showPanel('stats')}>
         <Icon name="stats" />
@@ -201,15 +219,15 @@
   </header>
 
   <main>
-    {#if !result}
-      {#key playing}
-        <div class="tune" aria-hidden="true"><span>CH 15</span></div>
-      {/key}
+    {#if !result && !playing}
+      <div class="tune" aria-hidden="true"><span>CH 15</span></div>
     {/if}
     <Spotlight art={animal.art} name={result ? animal.name : undefined} {playing} />
     <section aria-label="Guess the silhouette">
       <div class="prompt" aria-live="polite" aria-atomic="true">
-        <TitleCard name={result ? animal.name : undefined} practice={practice > 0} />
+        {#key result ? animal.name : playing}
+          <TitleCard name={result ? animal.name : undefined} practice={practice > 0} />
+        {/key}
         {#if result}
           {#if result.solved}
             <p>{result.elapsedMs === ROUND_MS ? 'You got it at the buzzer!' : `You got it in ${(result.elapsedMs / 1000).toFixed(1)} seconds!`}</p>
