@@ -1,4 +1,5 @@
 import { mount } from 'svelte'
+import '@fontsource/bangers/latin-400.css'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource-variable/nunito'
 import './style.css'

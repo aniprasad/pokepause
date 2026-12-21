@@ -1,7 +1,11 @@
 # PokéPause
 
-Guess the silhouette in 15 seconds. Submit one name or let the buzzer check
-what's in the box. A single typo counts when it identifies only one answer.
+Play a cartoon break in your browser. Guess the silhouette in 15 seconds, or
+let the buzzer check the name you've typed. A single typo counts when it
+identifies only one answer.
+
+Sound starts muted. Use the speaker button for the channel change, final
+three ticks and reveal. Animations respect your device's reduced motion setting.
 
 This prototype uses seven original animal illustrations. Everyone gets the
 same daily round at midnight UTC. Results stay in the current browser; practice
