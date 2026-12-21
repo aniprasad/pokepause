@@ -4,7 +4,7 @@
   import { animalNames, puzzleFor } from './animals'
   import { DAY_MS, ROUND_MS, matchesGuess, shareText, streak, utcDay, type Result, type Scores } from './game'
   import { loadScores, saveScores } from './progress'
-  import { ACCENT_MS, createSoundtrack } from './sound'
+  import { ACCENT_MS, REVEAL_MS, createSoundtrack } from './sound'
   import Icon from './Icon.svelte'
   import Spotlight from './Spotlight.svelte'
   import TitleCard from './TitleCard.svelte'
@@ -15,7 +15,10 @@
   let canSave = $state(true)
   let practice = $state(0)
   let practiceResult = $state<Result>()
-  let playing = $state(false)
+  let phase = $state<'idle' | 'playing' | 'revealing'>('idle')
+  const playing = $derived(phase === 'playing')
+  const revealing = $derived(phase === 'revealing')
+  const onAir = $derived(phase !== 'idle')
   let guess = $state('')
   let remaining = $state(ROUND_MS)
   const seconds = $derived(Math.ceil(remaining / 1000))
@@ -36,7 +39,7 @@
   let loadFailed = $state(false)
   let viewport = $state(window.visualViewport?.height ?? window.innerHeight)
   let keyboardOpen = $state(false)
-  const compact = $derived(viewport < 600 && (playing || keyboardOpen || viewport < 300))
+  const compact = $derived(viewport < 300 || (viewport < 600 && (keyboardOpen || (onAir && viewport < 500))))
   const supportsSound = typeof AudioContext !== 'undefined'
   let audio = $state<AudioContext>()
   const playCue = $derived(audio && createSoundtrack(audio))
@@ -75,7 +78,7 @@
   function refreshDay() {
     if (playing) {
       updateClock()
-    } else if (day !== utcDay()) {
+    } else if (!revealing && day !== utcDay()) {
       day = utcDay()
       practice = 0
       remaining = ROUND_MS
@@ -87,6 +90,10 @@
     if (playing) {
       const timer = window.setInterval(updateClock, 50)
       return () => clearInterval(timer)
+    }
+    if (revealing) {
+      const hold = window.setTimeout(() => phase = 'idle', REVEAL_MS)
+      return () => clearTimeout(hold)
     }
     const untilTomorrow = (day + 1) * DAY_MS - Date.now()
     const rollover = window.setTimeout(refreshDay, Math.max(1000, untilTomorrow))
@@ -102,7 +109,7 @@
     flushSync(() => {
       if (result) practice++
       practiceResult = undefined
-      playing = true
+      phase = 'playing'
       guess = ''
       shareMessage = ''
       remaining = ROUND_MS
@@ -121,7 +128,7 @@
 
   function finish() {
     if (!playing) return
-    playing = false
+    phase = 'revealing'
     field?.blur()
     const scored = {
       solved: matchesGuess(guess, animal.name, animalNames),
@@ -188,11 +195,11 @@
 <svelte:document onvisibilitychange={refreshDay} />
 
 <div
-  class={['page', { asking: playing, compact, tiny: playing && viewport < 290 }]}
+  class={['page', { round: onAir || !!result, 'on-air': onAir, revealing, compact, tiny: viewport < 290 }]}
   style:--height="{viewport}px"
   style:--accent="{ACCENT_MS}ms"
 >
-  <header>
+  <header inert={revealing}>
     <div class="wordmark">
       <img src={logo} alt="" width="54" height="54" />
       <span>Poké<span>Pause</span></span>
@@ -209,12 +216,14 @@
         <Icon name={audio ? 'sound' : 'mute'} />
         <span aria-hidden="true">Sound {audio ? 'on' : 'off'}</span>
       </button>
-      <button class="icon" aria-label="Daily stats" title="Daily stats" disabled={playing} onclick={() => showPanel('stats')}>
-        <Icon name="stats" />
-      </button>
-      <button class="icon" aria-label="How to play" title="How to play" disabled={playing} onclick={() => showPanel('help')}>
-        <Icon name="help" />
-      </button>
+      {#if !onAir}
+        <button class="icon" aria-label="Daily stats" title="Daily stats" onclick={() => showPanel('stats')}>
+          <Icon name="stats" />
+        </button>
+        <button class="icon" aria-label="How to play" title="How to play" onclick={() => showPanel('help')}>
+          <Icon name="help" />
+        </button>
+      {/if}
     </div>
   </header>
 
@@ -224,70 +233,71 @@
     {/if}
     <Spotlight art={animal.art} name={result ? animal.name : undefined} {playing} />
     <section aria-label="Guess the silhouette">
-      <div class="prompt" aria-live="polite" aria-atomic="true">
+      <div aria-live="polite" aria-atomic="true">
         {#key result ? animal.name : playing}
-          <TitleCard name={result ? animal.name : undefined} practice={practice > 0} />
+          <TitleCard name={result ? animal.name : undefined} {playing} />
         {/key}
-        {#if result}
-          {#if result.solved}
-            <p>{result.elapsedMs === ROUND_MS ? 'You got it at the buzzer!' : `You got it in ${(result.elapsedMs / 1000).toFixed(1)} seconds!`}</p>
-          {:else}
-            <p>{result.elapsedMs === ROUND_MS ? "Time's up!" : 'Not quite!'} {practice ? 'Try another one.' : 'New mystery tomorrow.'}</p>
-          {/if}
-        {:else if !playing}
-          <p>One guess. {duration} seconds.</p>
-        {/if}
       </div>
 
-      {#if playing}
-        <div class={['countdown', { urgent: seconds <= 3 }]} role="timer" aria-label="{seconds} seconds left">
-          <span>{seconds}s</span>
-          <div class="track" aria-hidden="true" style:--ticks={duration}>
-            <div style:transform="scaleX({remaining / ROUND_MS})"></div>
+      <div class="response">
+        {#if playing}
+          <form class="guess" onsubmit={(event) => { event.preventDefault(); finish() }}>
+            <span class={['countdown', { urgent: seconds <= 3 }]} role="timer" aria-label="{seconds} seconds left">{seconds}s</span>
+            <input
+              bind:this={field}
+              aria-label="Your guess"
+              placeholder="Your guess"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+              maxlength="60"
+              required
+              oninput={(event) => {
+                if (Date.now() >= deadline) finish()
+                else guess = event.currentTarget.value
+              }}
+            />
+            <button class="primary" disabled={!guess.trim()} aria-label="Submit guess">
+              <span>Guess</span> <Icon name="arrow" />
+            </button>
+          </form>
+        {:else}
+          <div class="feedback" inert={revealing}>
+            {#if result}
+              <p role="status">
+                {#if result.solved}
+                  {result.elapsedMs === ROUND_MS ? 'You got it at the buzzer!' : `You got it in ${(result.elapsedMs / 1000).toFixed(1)} seconds!`}
+                {:else}
+                  {result.elapsedMs === ROUND_MS ? "Time's up!" : 'Not quite!'} {practice ? 'Try another one.' : 'New mystery tomorrow.'}
+                {/if}
+              </p>
+            {:else}
+              <p>One guess. {duration} seconds.</p>
+            {/if}
+            <div class="actions">
+              {#if loadFailed}
+                <button class="primary" onclick={() => prepare(upcoming)}><span>Retry picture</span></button>
+              {:else}
+                <button class="primary" disabled={prepared !== upcoming} aria-busy={prepared !== upcoming} onclick={start}>
+                  <Icon name={result ? 'again' : 'play'} />
+                  <span>{!result ? 'Play now' : practice ? 'Next round' : 'Practice'}</span>
+                </button>
+              {/if}
+              {#if result && practice}
+                <button class="secondary" onclick={() => practice = 0}>Daily result</button>
+              {:else if result}
+                <button class="secondary share" aria-label="Share daily result" onclick={share}>
+                  <Icon name="share" /> Share
+                </button>
+              {/if}
+            </div>
+            {#if loadFailed}<p role="alert" class="note">Couldn't load the next picture. Check your connection and try again.</p>{/if}
+            {#if shareMessage}<p role="status" class="note">{shareMessage}</p>{/if}
           </div>
-        </div>
-        <form class="guess" onsubmit={(event) => { event.preventDefault(); finish() }}>
-          <input
-            bind:this={field}
-            aria-label="Your guess"
-            placeholder="Your guess"
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="go"
-            maxlength="60"
-            required
-            oninput={(event) => {
-              if (Date.now() >= deadline) finish()
-              else guess = event.currentTarget.value
-            }}
-          />
-          <button class="primary" disabled={!guess.trim()} aria-label="Submit guess">
-            <span>Guess</span> <Icon name="arrow" />
-          </button>
-        </form>
-      {:else}
-        <div class="actions">
-          {#if loadFailed}
-            <button class="primary" onclick={() => prepare(upcoming)}><span>Retry picture</span></button>
-          {:else}
-            <button class="primary" disabled={prepared !== upcoming} aria-busy={prepared !== upcoming} onclick={start}>
-              <Icon name={result ? 'again' : 'play'} />
-              <span>{!result ? 'Play now' : practice ? 'Next round' : 'Practice'}</span>
-            </button>
-          {/if}
-          {#if result && practice}
-            <button class="secondary" onclick={() => practice = 0}>Daily result</button>
-          {:else if result}
-            <button class="secondary share" aria-label="Share daily result" onclick={share}>
-              <Icon name="share" /> Share
-            </button>
-          {/if}
-        </div>
-      {/if}
-      {#if loadFailed}<p role="alert" class="note">Couldn't load the next picture. Check your connection and try again.</p>{/if}
-      {#if shareMessage}<p role="status" class="note">{shareMessage}</p>{/if}
+        {/if}
+      </div>
       {#if !canSave}<p role="alert" class="note">Browser storage unavailable. New results won't be saved.</p>{/if}
       {#if soundError}<p role="alert" class="note">Sound is unavailable in this browser.</p>{/if}
     </section>

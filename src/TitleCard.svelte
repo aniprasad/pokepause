@@ -1,55 +1,36 @@
 <script lang="ts">
-  let { name, practice }: { name?: string; practice: boolean } = $props()
+  let { name, playing }: { name?: string; playing: boolean } = $props()
   const lead = $derived(name ? `It's ${/^[aeiou]/i.test(name) ? 'an' : 'a'}` : "Who's that")
-  const punch = $derived(name ? `${name}!` : 'Animal?')
 </script>
 
-<div class="title-card">
-  <span class="ribbon">{practice ? 'Practice' : 'Daily challenge'}</span>
+<div class={['title-card', { opener: !name && !playing }]}>
+  {#if !name && !playing}
+    <span class="ribbon">Daily challenge</span>
+  {/if}
   <h1>
-    <span class="transcript">{lead} <span>{punch.toLowerCase()}</span></span>
-    <svg viewBox="0 0 620 308" text-anchor="middle" stroke-linejoin="round" stroke="var(--ink)" aria-hidden="true">
-      <defs>
-        <linearGradient id="cream" x2="0" y2="1">
-          <stop stop-color="#fff"/>
-          <stop offset=".56" stop-color="#fffdfa"/>
-          <stop offset="1" stop-color="#bdeaff"/>
-        </linearGradient>
-        <linearGradient id="gold" x2="0" y2="1">
-          <stop stop-color="#fff78d"/>
-          <stop offset=".32" stop-color="#ffe83a"/>
-          <stop offset=".68" stop-color="#ffd42a"/>
-          <stop offset="1" stop-color="#ffab1d"/>
-        </linearGradient>
-        <text id="lead" x="307" y="115" font-size="122" textLength={name ? 288 : 482} lengthAdjust="spacingAndGlyphs">{lead.toUpperCase()}</text>
-        <text id="punch" x="304" y="265" font-size="186" textLength={name && name.length < 6 ? 500 : 558} lengthAdjust="spacingAndGlyphs">{punch.toUpperCase()}</text>
-      </defs>
-      <g class="lead">
-        <use href="#lead" x="-5" y="10" fill="var(--ink)" stroke-width="26" />
-        <use href="#lead" fill="url(#cream)" stroke-width="20" paint-order="stroke" />
-      </g>
-      <g class="punch">
-        <use href="#punch" x="-5" y="14" fill="var(--ink)" stroke-width="26" />
-        <use href="#punch" fill="url(#gold)" stroke-width="24" paint-order="stroke" />
-      </g>
-    </svg>
+    <span class="lead">{lead}</span>
+    <span class={['punch', { long: name && name.length >= 7 }]}>{name ? `${name}!` : 'Animal?'}</span>
   </h1>
 </div>
 
 <style>
   .title-card {
+    transform: rotate(-4deg);
+    margin-bottom: 6cqw;
+  }
+  .opener {
     display: grid;
     justify-items: center;
     transform: rotate(-5deg);
-    margin-bottom: 3cqw;
+    margin-bottom: 4cqw;
   }
   .ribbon {
     position: relative;
     background: var(--ink);
-    color: #fffce9;
+    color: var(--cream);
     font: 1000 clamp(.72rem, 3.1cqw, 1.3rem)/1 'Nunito Variable', sans-serif;
     padding: .44em 1em .41em;
-    margin-bottom: 1cqw;
+    margin-bottom: 3cqw;
     letter-spacing: .12em;
     text-transform: uppercase;
     transform: skew(-12deg);
@@ -67,46 +48,42 @@
   h1 {
     margin: 0;
     width: 100%;
-    font: 400 1em/1 var(--display);
+    font: 400 16cqw/.99 var(--label);
+    letter-spacing: -.025em;
+    word-spacing: .06em;
+    white-space: nowrap;
+    color: #fffdf1;
   }
-  .transcript {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  h1 span {
+    display: block;
+    -webkit-text-stroke: .105em var(--ink);
+    paint-order: stroke;
+    text-shadow: -.025em .06em var(--ink);
   }
-  svg { display: block; width: 100%; overflow: visible; }
-  text { letter-spacing: .018em; }
-  .lead, .punch {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: call .22s cubic-bezier(.19, .89, .31, 1.28);
-  }
+  .lead { animation: call .22s cubic-bezier(.19, .89, .31, 1.28); }
   .punch {
+    color: var(--gold);
+    font-size: 27cqw;
+    line-height: 27cqw;
     animation: punch calc(2 * var(--accent)) ease-out;
   }
+  .long { font-size: 24cqw; }
+  .opener h1 {
+    font: 400 19cqw/.97 var(--display);
+    letter-spacing: .015em;
+  }
+  .opener .punch { font-size: 31cqw; line-height: inherit; }
   @keyframes call {
-    from { transform: translateX(-12%) rotate(-4deg) scale(.88); }
+    from { transform: translateX(-9%) rotate(-4deg) scale(.88); }
   }
   @keyframes punch {
     0%, 30% { transform: scale(.68) rotate(5deg); opacity: 0; }
-    50% { transform: scale(1.07); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 1; }
     76% { transform: scale(.98); }
   }
-  :global(.compact) .ribbon, :global(.compact) svg { display: none; }
-  :global(.compact) .title-card {
-    transform: rotate(-2deg);
-    margin-bottom: 2cqw;
-  }
-  :global(.compact) .transcript {
-    position: static;
-    clip-path: none;
-    font-size: clamp(1.5rem, 9cqw, 2.3rem);
-    letter-spacing: .025em;
-    -webkit-text-stroke: .16em var(--ink);
-    paint-order: stroke;
-    text-shadow: 0 .095em var(--ink);
-  }
-  .transcript span { color: var(--gold); }
+  :global(.compact) .ribbon { display: none; }
+  :global(.compact) .title-card { transform: rotate(-2deg); margin-bottom: 2cqw; }
+  :global(.compact) h1 { font-size: clamp(1.25rem, 9cqw, 2.3rem); }
+  :global(.compact) h1 span { display: inline-block; font-size: inherit; line-height: inherit; }
+  :global(.compact) .punch { margin-left: .1em; }
 </style>

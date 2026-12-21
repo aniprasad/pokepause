@@ -1,6 +1,9 @@
 // Three sixteenths at 150 bpm. The second line of the title lands on this hit.
 const step = .1
 export const ACCENT_MS = Math.round(3 * step * 1000)
+const lastBeat = 12
+const bellTail = .55
+export const REVEAL_MS = Math.round((lastBeat * step + bellTail) * 1000)
 
 type Cue = 'on' | 'question' | 'tick' | 'answer'
 
@@ -98,7 +101,7 @@ export function createSoundtrack(audio: BaseAudioContext) {
       brush(11, .4, .13)
       hit(11, 4.6, 38, 66, 69, 74)
       note(11, 81, .42, .06, 'bell')
-      note(12, 86, .55, .055, 'bell')
+      note(lastBeat, 86, bellTail, .055, 'bell')
     }
   }
 }

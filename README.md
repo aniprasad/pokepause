@@ -6,9 +6,11 @@ identifies only one answer.
 
 Sound starts muted. Turn on the speaker before you play to hear an original
 musical question, three final ticks and an answering fanfare, even on a miss.
-The music is synthesized in the browser. The silhouette appears immediately
-and the color reveal starts on submission or at the buzzer. Animations respect
-your device's reduced motion setting.
+The music is synthesized in the browser. The silhouette appears immediately.
+Submitting or reaching the buzzer locks in the result and reveals the animal
+in place. The blue results screen, score and controls return after the
+1.75-second fanfare, even when muted.
+Animations respect your device's reduced motion setting.
 
 This prototype uses seven original animal illustrations. Everyone gets the
 same daily round at midnight UTC. Results stay in the current browser; practice
