@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" fill="#211e38">
+  <defs>
+    <g id="dial" stroke="#211e38" stroke-width="4.5">
+      <circle r="37" fill="#f6a630" stroke="#ca7929"/>
+      <circle r="35"/>
+      <circle cy="-3" r="32" fill="#f4d7aa"/>
+      <circle cy="-7" r="28" fill="#fff8df" stroke="none"/>
+      <path d="M-21-16q5-9 17-11" fill="none" stroke="#fff" stroke-linecap="round"/>
+      <rect x="-7" y="-31" width="14" height="53" rx="7" fill="#413d57"/>
+      <path d="M0-24v9" stroke="#fff8df" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="slot">
+      <rect width="67" height="9" rx="4.5" y="2.5" fill="#ffe98c"/>
+      <rect width="67" height="9" rx="4.5"/>
+      <path d="M5 6h57" fill="none" stroke="#564357" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="340" cy="442" rx="315" ry="13" fill="#eadac2"/>
+  <g stroke="#211e38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 398h72l-12 41q-1 5-7 5H90q-6 0-7-6zm528 0h-72l12 41q1 5 7 5h39q6 0 7-6z" fill="#504963"/>
+    <path d="M249 11l73 56 57-44" fill="none" stroke-width="7"/>
+    <circle cx="249" cy="11" r="7" fill="#ff7962" stroke-width="4.5"/>
+    <circle cx="379" cy="23" r="7" fill="#ff7962" stroke-width="4.5"/>
+    <path d="M285 73c1-39 75-39 76 0" fill="#514b69"/>
+    <path d="M303 58q8-5 17-5" stroke="#9b95ad" fill="none" stroke-width="4"/>
+    <rect x="7" y="74" width="666" height="349" rx="43"/>
+    <rect x="7" y="67" width="666" height="351" rx="43" fill="#ed9035"/>
+    <rect x="10" y="70" width="660" height="335" rx="40" fill="#ffcf49" stroke="none"/>
+    <path d="M16 142v-29q0-37 37-37h568q43 0 43 38v8" stroke="#ffeb97" stroke-width="9" fill="none"/>
+    <path d="M58 82h51m10 0h9" stroke="#fff5cb" stroke-width="5"/>
+    <rect x="7" y="67" width="666" height="351" rx="43" fill="none"/>
+    <rect x="28" y="89" width="520" height="310" rx="45" fill="#ffed92" stroke="none"/>
+    <rect x="28" y="87" width="520" height="308" rx="44" fill="#49445f" stroke-width="5"/>
+    <rect x="38" y="96" width="500" height="290" rx="37" stroke-width="4"/>
+    <path d="M48 112q10-14 33-14h47m337 286h31q21 0 31-11" fill="none" stroke="#746782" stroke-width="4"/>
+    <path d="M558 108v264" stroke="#e99830" stroke-width="3"/>
+    <path d="M561 108v264" stroke="#ffe58a" stroke-width="2"/>
+  </g>
+  <path d="M572 121l-4-3m18-12-2-5m23 1v-6m21 10 2-5m12 19 5-3" fill="none" stroke="#211e38" stroke-width="4" stroke-linecap="round"/>
+  <use href="#dial" transform="translate(607 148) rotate(36)"/>
+  <use href="#dial" transform="translate(607 235) scale(.89) rotate(-48)"/>
+  <g transform="translate(574 294)">
+    <use href="#slot"/>
+    <use href="#slot" y="16"/>
+    <use href="#slot" y="32"/>
+    <use href="#slot" y="48"/>
+    <use href="#slot" y="64"/>
+  </g>
+  <circle cx="608" cy="386" r="7" fill="#ff715f" stroke="#211e38" stroke-width="3"/>
+  <circle cx="606" cy="384" r="2" fill="#fff9ec"/>
+</svg>

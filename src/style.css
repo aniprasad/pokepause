@@ -1,0 +1,240 @@
+:root {
+  --ink: #211e38;
+  --paper: #fff9ec;
+  --accent: #ff735d;
+  --display: 'Lilita One', 'Arial Rounded MT Bold', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 100% / 1.45 'Nunito Variable', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid #286d91;
+  outline-offset: 5px;
+}
+
+.page {
+  --tv-width: min(100%, clamp(265px, (var(--height) - 320px) * 1.39, 670px));
+  min-height: var(--height);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse closest-side, var(--paper) 45%, transparent 100%),
+    radial-gradient(#cdb8906b 1px, transparent 1.35px) center / 22px 22px;
+}
+
+header, .wordmark, .tools, .actions, .guess, .primary, .icon {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  width: min(90%, 1220px);
+  margin-inline: auto;
+  padding: clamp(16px, var(--height) * .034, 38px) 0 8px;
+  justify-content: space-between;
+}
+
+.wordmark {
+  font: 400 clamp(1.65rem, 4vw, 2.35rem) / 1 var(--display);
+  letter-spacing: -.045em;
+  gap: .23em;
+}
+.wordmark img { width: 1.42em; height: 1.42em; }
+.tools { gap: clamp(8px, 1.4vw, 16px); }
+.icon, .primary {
+  flex: none;
+  justify-content: center;
+  background: #fffdf6;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform .13s, box-shadow .13s, background-color .13s;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 0;
+}
+.icon[aria-pressed='true'] { background: #87e2d5; }
+.icon:disabled { opacity: .5; }
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, var(--height) * .021, 28px);
+  padding: 4px 3.5% clamp(30px, var(--height) * .07, 94px);
+}
+section {
+  width: min(100%, 500px);
+  min-width: 0;
+  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, var(--height) * .029, 30px);
+}
+h1, h2 {
+  font: 400 clamp(2rem, 5.8vw, 3.2rem) / 1.12 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.prompt p {
+  margin-top: 7px;
+  font-size: clamp(1rem, 2.25vw, 1.2rem);
+  color: #574f62;
+}
+.prompt .won { color: #086859; }
+.actions, .guess {
+  gap: 14px;
+  justify-content: center;
+  width: 100%;
+}
+.primary {
+  min-height: 62px;
+  min-width: min(100%, 276px);
+  padding: 10px 32px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--accent);
+  box-shadow: inset 0 3px #ffffff54, 0 5px 0 var(--ink);
+  font-size: 1.25rem;
+  letter-spacing: -.025em;
+  font-weight: 1000;
+  gap: 11px;
+}
+.primary:disabled { background: #ffb8a8; }
+.share {
+  height: 62px;
+  width: 62px;
+  border-width: 3px;
+  box-shadow: 0 5px var(--ink);
+}
+.actions .primary:not(:only-child) { min-width: min(200px, 60%); padding-inline: 16px; }
+.daily-link {
+  font-weight: 900;
+  background: none;
+  border: none;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guess { min-width: 0; }
+.guess .primary { min-width: auto; padding-inline: 24px; gap: 7px; }
+input {
+  background: #fffef8;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 3px #211e3812, 0 3px var(--ink);
+  border-radius: 20px;
+  padding: 0 19px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  height: 62px;
+  flex: 1;
+  min-width: 0;
+}
+input::placeholder { color: #716b7c; font-weight: 700; }
+input:focus-visible { outline-offset: 1px; }
+.note {
+  font-size: .94rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  width: min(90%, 410px);
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: 0 7px var(--ink);
+  color: inherit;
+  background: var(--paper);
+}
+dialog::backdrop { background: #211e386e; }
+dialog h2 { font-size: 2rem; margin-right: 40px; }
+dialog .close { position: absolute; top: 21px; right: 22px; width: 38px; height: 38px; }
+dialog p { color: #574f62; }
+ol { margin: 24px 0; padding-left: 1.25em; }
+li + li { margin-top: 12px; }
+li::marker { color: #a63828; font-weight: 1000; }
+dl {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  margin: 26px 0;
+}
+dl div { display: flex; flex-direction: column-reverse; }
+dd { font: 400 2.6rem var(--display); }
+
+@media (hover: hover) {
+  .icon:not(:disabled):hover { transform: translateY(-2px); background-color: #ffdb61; }
+  .primary:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 3px #ffffff54, 0 7px var(--ink);
+    background: #ff846c;
+  }
+}
+.icon:not(:disabled):active, .primary:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px var(--ink);
+}
+
+@media (max-width: 600px) {
+  header { width: calc(100% - 32px); padding-top: 18px; }
+  .tools .icon { width: 44px; height: 44px; }
+  .tools svg { width: 21px; height: 21px; }
+  main { padding-inline: 12px; gap: 24px; }
+  h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  .primary, .share, input { min-height: 56px; height: 56px; border-radius: 17px; }
+  .primary { font-size: 1.125rem; }
+  .share { width: 56px; border-radius: 50%; }
+  .guess { gap: 9px; }
+  .guess .primary { padding-inline: 13px; gap: 4px; }
+  input { padding-inline: 12px; font-size: 1rem; }
+  dialog { padding: 26px 22px; }
+}
+@media (max-width: 355px) {
+  .wordmark { font-size: 1.4rem; }
+  .tools { gap: 6px; }
+  .tools .icon { width: 40px; height: 40px; }
+  .prompt p { font-size: .91rem; }
+  .guess .primary svg { display: none; }
+}
+.short header { padding-block: 12px 4px; }
+.short main { gap: 12px; padding-bottom: 24px; }
+.short section { gap: 16px; }
+.short h1 { font-size: 2rem; }
+.short .prompt p { font-size: 1rem; margin-top: 3px; }
+.short { --tv-width: min(100%, clamp(240px, (var(--height) - 256px) * 1.4, 570px)); }
+
+@media (min-width: 670px) and (max-height: 530px) {
+  main { flex-direction: row; gap: 3vw; }
+  .page { --tv-width: min(46%, (var(--height) - 132px) * 1.42); }
+  .actions .primary { min-width: auto; padding-inline: 20px; }
+  .guess .primary { padding-inline: 12px; }
+  .guess .primary svg { display: none; }
+}
+
+/* A phone's on-screen keyboard can shrink the visual viewport without a CSS resize. */
+.compact header, .compact .prompt { display: none; }
+.compact main { gap: 10px; padding-block: 4px 12px; }
+.compact { --tv-width: min(100%, max(150px, (var(--height) - 88px) * 1.42)); }
+@media (min-width: 580px) {
+  .compact { --tv-width: min(46%, max(110px, (var(--height) - 20px) * 1.45)); }
+  .compact main { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

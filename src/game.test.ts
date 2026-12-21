@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { animalNames, puzzleFor } from './animals'
+import { matchesGuess, shareText, streak, utcDay } from './game'
+
+describe('one forgiving guess', () => {
+  const animals = ['Elephant', 'Goose', 'Moose']
+
+  it.each(['ELE-Phánt!', 'elepant', 'elepphant', 'elephent', 'elephnat'])(
+    'accepts an unambiguous %s',
+    (guess) => expect(matchesGuess(guess, 'Elephant', animals)).toBe(true),
+  )
+
+  it('gives an exact name priority and refuses a typo shared by two answers', () => {
+    expect(matchesGuess('goose', 'Goose', animals)).toBe(true)
+    expect(matchesGuess('goose', 'Moose', animals)).toBe(false)
+    expect(matchesGuess('loose', 'Moose', animals)).toBe(false)
+    expect(matchesGuess('loose', 'Goose', animals)).toBe(false)
+  })
+
+  it('rejects multiple edits and empty guesses', () => {
+    expect(matchesGuess('elefan', 'Elephant', animals)).toBe(false)
+    expect(matchesGuess('  ... ', 'Elephant', animals)).toBe(false)
+  })
+})
+
+describe('daily results', () => {
+  const solved = { solved: true, elapsedMs: 4321 }
+
+  it('switches days at midnight UTC regardless of the local timezone', () => {
+    const before = utcDay(Date.parse('2026-12-21T18:59:59-05:00'))
+    expect(utcDay(Date.parse('2026-12-22T09:00:00+09:00'))).toBe(before + 1)
+    expect(shareText(before, solved)).toContain('2026-12-21')
+  })
+
+  it('cycles through distinct silhouettes without giving away tomorrow on the first practice round', () => {
+    const day = utcDay(Date.UTC(2026, 11, 21))
+    const rounds = animalNames.map((_, i) => puzzleFor(day, i).name)
+    expect(new Set(rounds).size).toBe(animalNames.length)
+    expect(rounds[1]).not.toBe(puzzleFor(day + 1).name)
+  })
+
+  it('keeps yesterday’s streak until a missed day or a wrong answer', () => {
+    const scores = { 1: solved, 2: solved }
+    expect(streak(scores, 3)).toBe(2)
+    expect(streak(scores, 4)).toBe(0)
+    expect(streak({ ...scores, 3: { solved: false, elapsedMs: 15_000 } }, 3)).toBe(0)
+  })
+})

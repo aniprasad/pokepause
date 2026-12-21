@@ -1,0 +1,281 @@
+<script lang="ts">
+  import { flushSync, onMount } from 'svelte'
+  import logo from './art/logo.svg'
+  import { animalNames, puzzleFor } from './animals'
+  import { DAY_MS, ROUND_MS, matchesGuess, shareText, streak, utcDay, type Result, type Scores } from './game'
+  import { loadScores, saveScores } from './progress'
+  import { chime } from './sound'
+  import Icon from './Icon.svelte'
+  import Television from './Television.svelte'
+
+  let day = $state(utcDay())
+  let scores = $state<Scores>({})
+  let canSave = $state(true)
+  let practice = $state(0)
+  let practiceResult = $state<Result>()
+  let playing = $state(false)
+  let guess = $state('')
+  let remaining = $state(ROUND_MS)
+  let deadline = 0
+  let field = $state<HTMLInputElement>()
+
+  try {
+    scores = loadScores()
+  } catch (error) {
+    if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error
+    canSave = false
+  }
+
+  const result = $derived(practice ? practiceResult : scores[day])
+  const animal = $derived(puzzleFor(day, practice))
+  const article = $derived(/^[aeiou]/i.test(animal.name) ? 'an' : 'a')
+  const upcoming = $derived(result ? puzzleFor(day, practice + 1).art : animal.art)
+  let prepared = $state('')
+  let loadFailed = $state(false)
+  let viewport = $state(window.visualViewport?.height ?? window.innerHeight)
+  let audio = $state<AudioContext>()
+  let soundError = $state(false)
+  let shareMessage = $state('')
+  let dialog: HTMLDialogElement
+  let panel = $state<'help' | 'stats'>('help')
+
+  // Prepare the next picture before the user's tap, not on the clock.
+  function prepare(source: string) {
+    const image = new Image()
+    loadFailed = false
+    image.src = source
+    image.decode().then(
+      () => { if (upcoming === source) prepared = source },
+      () => { if (upcoming === source) loadFailed = true },
+    )
+  }
+
+  $effect(() => prepare(upcoming))
+
+  function resize() {
+    viewport = window.visualViewport?.height ?? window.innerHeight
+  }
+
+  onMount(() => {
+    window.visualViewport?.addEventListener('resize', resize)
+    return () => {
+      window.visualViewport?.removeEventListener('resize', resize)
+      void audio?.close()
+    }
+  })
+
+  function refreshDay() {
+    if (playing) {
+      updateClock()
+    } else if (day !== utcDay()) {
+      day = utcDay()
+      practice = 0
+      remaining = ROUND_MS
+      shareMessage = ''
+    }
+  }
+
+  $effect(() => {
+    if (playing) {
+      const timer = window.setInterval(updateClock, 50)
+      return () => clearInterval(timer)
+    }
+    const untilTomorrow = (day + 1) * DAY_MS - Date.now()
+    const rollover = window.setTimeout(refreshDay, Math.max(1000, untilTomorrow))
+    return () => clearTimeout(rollover)
+  })
+
+  function start() {
+    if (day !== utcDay()) {
+      refreshDay()
+      return
+    }
+    // Mobile keyboards need focus inside the original click, not after an await.
+    flushSync(() => {
+      if (result) practice++
+      practiceResult = undefined
+      playing = true
+      guess = ''
+      shareMessage = ''
+      remaining = ROUND_MS
+      deadline = Date.now() + ROUND_MS
+    })
+    field?.focus({ preventScroll: true })
+    chime(audio, [392, 523])
+  }
+
+  function updateClock() {
+    remaining = Math.max(0, deadline - Date.now())
+    if (!remaining) finish()
+  }
+
+  function finish() {
+    if (!playing) return
+    playing = false
+    field?.blur()
+    const scored = {
+      solved: matchesGuess(guess, animal.name, animalNames),
+      elapsedMs: Math.min(ROUND_MS, Math.max(0, ROUND_MS + Date.now() - deadline)),
+    }
+    if (practice) {
+      practiceResult = scored
+    } else {
+      scores[day] = scored
+      if (canSave) {
+        try {
+          saveScores(scores)
+        } catch (error) {
+          if (!(error instanceof DOMException)) throw error
+          canSave = false
+        }
+      }
+    }
+    chime(audio, scored.solved ? [523, 659, 784, 1047] : [392, 294])
+  }
+
+  function showPanel(next: 'help' | 'stats') {
+    panel = next
+    dialog.showModal()
+  }
+
+  async function toggleSound() {
+    try {
+      if (audio) {
+        await audio.close()
+        audio = undefined
+      } else {
+        const context = new AudioContext()
+        await context.resume()
+        audio = context
+        chime(audio, [523, 784])
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error
+      soundError = true
+    }
+  }
+
+  async function share() {
+    if (!result) return
+    const text = shareText(day, result)
+    try {
+      if (navigator.share) {
+        await navigator.share({ text })
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text)
+        shareMessage = 'Result copied!'
+      } else {
+        shareMessage = text
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error
+      if (error.name !== 'AbortError') shareMessage = `Copy your result:\n${text}`
+    }
+  }
+</script>
+
+<svelte:window onresize={resize} onfocus={refreshDay} />
+<svelte:document onvisibilitychange={refreshDay} />
+
+<div class={['page', { short: viewport <= 660, compact: playing && viewport < 465 }]} style:--height="{viewport}px">
+  <header>
+    <div class="wordmark"><img src={logo} alt="" width="54" height="54" />PokéPause</div>
+    <div class="tools">
+      <button class="icon" aria-label="Sound" title="Sound" aria-pressed={!!audio} disabled={soundError || typeof AudioContext === 'undefined'} onclick={toggleSound}>
+        <Icon name={audio ? 'sound' : 'mute'} />
+      </button>
+      <button class="icon" aria-label="Daily stats" title="Daily stats" disabled={playing} onclick={() => showPanel('stats')}>
+        <Icon name="stats" />
+      </button>
+      <button class="icon" aria-label="How to play" title="How to play" disabled={playing} onclick={() => showPanel('help')}>
+        <Icon name="help" />
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <Television art={animal.art} name={result ? animal.name : undefined} {playing} practice={practice > 0} {remaining} />
+    <section aria-label="Guess the silhouette">
+      <div class="prompt" aria-live="polite" aria-atomic="true">
+        {#if result}
+          <h1>It's {article} {animal.name.toLowerCase()}!</h1>
+          {#if result.solved}
+            <p class="won">{result.elapsedMs === ROUND_MS ? 'You got it at the buzzer!' : `You got it in ${(result.elapsedMs / 1000).toFixed(1)} seconds!`}</p>
+          {:else}
+            <p>{result.elapsedMs === ROUND_MS ? "Time's up!" : 'Not quite!'} {practice ? 'Try another one.' : 'A new mystery lands tomorrow.'}</p>
+          {/if}
+        {:else}
+          <h1>Who's that animal?</h1>
+          <p>{playing ? 'One guess. Small typos are okay.' : 'One silhouette. One guess. 15 seconds.'}</p>
+        {/if}
+      </div>
+
+      {#if playing}
+        <form class="guess" onsubmit={(event) => { event.preventDefault(); finish() }}>
+          <input
+            bind:this={field}
+            aria-label="Your guess"
+            placeholder="Type your guess"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            maxlength="60"
+            required
+            oninput={(event) => {
+              if (Date.now() >= deadline) finish()
+              else guess = event.currentTarget.value
+            }}
+          />
+          <button class="primary" disabled={!guess.trim()} aria-label="Submit guess">
+            Guess <Icon name="arrow" />
+          </button>
+        </form>
+      {:else}
+        <div class="actions">
+          {#if loadFailed}
+            <button class="primary" onclick={() => prepare(upcoming)}>Retry picture</button>
+          {:else}
+            <button class="primary" disabled={prepared !== upcoming} onclick={start}>
+              <Icon name={result ? 'again' : 'play'} />
+              {prepared !== upcoming ? 'Loading…' : !result ? 'Play today’s round' : practice ? 'Next round' : 'Practice'}
+            </button>
+          {/if}
+          {#if result && practice}
+            <button class="daily-link" onclick={() => practice = 0}>Daily result</button>
+          {:else if result}
+            <button class="icon share" aria-label="Share daily result" title="Share daily result" onclick={share}>
+              <Icon name="share" />
+            </button>
+          {/if}
+          {#if loadFailed}<p role="alert" class="note">Couldn't load the next picture. Check your connection and try again.</p>{/if}
+        </div>
+      {/if}
+      {#if shareMessage}<p role="status" class="note">{shareMessage}</p>{/if}
+      {#if !canSave}<p role="alert" class="note">Browser storage unavailable. New results won't be saved.</p>{/if}
+      {#if soundError}<p role="alert" class="note">Sound is unavailable in this browser.</p>{/if}
+    </section>
+  </main>
+</div>
+
+<dialog bind:this={dialog} aria-labelledby="panel-title">
+  <button class="icon close" aria-label="Close" onclick={() => dialog.close()}><Icon name="close" /></button>
+  {#if panel === 'help'}
+    <h2 id="panel-title">How to play</h2>
+    <ol>
+      <li>Press play to see today's animal silhouette.</li>
+      <li>Type one guess in <strong>15 seconds</strong>. A small typo is fine if the name is clear.</li>
+      <li>Submit early or let the buzzer check what's in the box.</li>
+    </ol>
+    <p>Everyone gets the same daily animal at midnight UTC. Practice as much as you like without changing your daily score.</p>
+  {:else}
+    <h2 id="panel-title">Daily stats</h2>
+    <dl>
+      <div><dt>Played</dt><dd>{Object.keys(scores).length}</dd></div>
+      <div><dt>Solved</dt><dd>{Object.values(scores).filter(score => score?.solved).length}</dd></div>
+      <div><dt>Streak</dt><dd>{streak(scores, day)}</dd></div>
+    </dl>
+    <p>{canSave ? 'Stats stay in this browser.' : 'Storage unavailable. Stats last only while this page is open.'} Practice rounds don't count.</p>
+  {/if}
+</dialog>
