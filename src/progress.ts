@@ -1,7 +1,7 @@
 import { ROUND_MS, type Scores } from './game'
-import { isKanto } from './roster'
+import { rosterId } from './roster'
 
-const key = isKanto ? 'pokepause:kanto:v1' : 'pokepause:animals:v1'
+const key = `pokepause:${rosterId}:v1`
 
 function isScores(data: unknown): data is Scores {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false

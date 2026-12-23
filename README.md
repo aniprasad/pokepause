@@ -28,12 +28,38 @@ npm run dev
 tests. `npm run build` generates the static site in `dist` with relative asset
 paths for project hosting. Use `npm run preview` to serve that build locally.
 
-## Local Kanto playtest
+## Local artwork
 
-By default the game uses seven original animal illustrations. To run the
-151-species Kanto playtest, supply a Generation I archive containing the
-numbered Pokémon Yellow Game Boy Color front sprites. With Python 3.10+ and
-Pillow installed, run:
+The development server prefers the Gen I–VI illustrations, then the Kanto
+sprites, then the seven original animals. Each roster has separate scores.
+Both imported packs stay in Git-ignored directories under `src/art`. A static
+build always uses the animal illustrations.
+
+### Generations I–VI
+
+Use the **Organized** 7z archive with Python 3.10+ and Pillow with WebP support:
+
+```powershell
+python -m pip install Pillow "py7zr>=1.1.4,<2"
+python .\scripts\import_artwork.py ".\Sugimori Pokémon Gen1-9 DLC3 Organized.7z"
+npm run dev
+```
+
+The importer selects the 721 numbered PNGs directly inside the first six
+generation folders under `Pokémon By Generation`. It skips alternate artwork,
+forms and later generations. It crops transparent margins without upscaling and
+writes individual WebP files and a shuffled index to `illustrations.local`.
+The game loads just the three starters and the next puzzle before play.
+Run `python -B -m unittest discover -s scripts` to test the importer with
+small generated images, without the archive.
+
+To switch back, move `illustrations.local` out of the project and restart the
+server. The original archive and any previous Kanto pack are left untouched.
+
+### Kanto sprites
+
+With Python 3.10+ and Pillow installed, supply the Generation I archive with
+the Pokémon Yellow Game Boy Color front sprites:
 
 ```powershell
 python .\scripts\import_kanto.py .\generation-1.tar.gz
@@ -42,7 +68,5 @@ npm run dev
 
 The importer reads only `pokemon/main-sprites/yellow/gbc/1.png` through
 `151.png`, removes edge-connected white backgrounds and writes a shuffled
-roster to `src/art/kanto.local/roster.json`. This file is ignored by Git and
-used only by the development server. Static releases still use the original
-animals. Each roster keeps separate scores. To return to the animal playtest,
-move the local roster file out of the project and restart the server.
+roster to `src/art/kanto.local/roster.json`. To return to the animal playtest,
+move both local packs out of the project and restart the server.

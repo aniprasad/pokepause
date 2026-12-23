@@ -1,19 +1,25 @@
 <script lang="ts">
-  import { isKanto } from './roster'
+  import { isPokemon, rosterId } from './roster'
+
+  const ribbon = {
+    'gen1-6': 'Daily · Gen I–VI',
+    kanto: 'Daily · Kanto',
+    animals: 'Daily challenge',
+  }[rosterId]
 
   let { name, playing }: { name?: string; playing: boolean } = $props()
   const article = $derived(name && /^[aeiou]/i.test(name) ? 'an' : 'a')
-  const lead = $derived(!name ? "Who's that" : isKanto ? "It's" : `It's ${article}`)
-  const punch = $derived(name ? `${name}!` : isKanto ? 'Pokémon?' : 'Animal?')
+  const lead = $derived(!name ? "Who's that" : isPokemon ? "It's" : `It's ${article}`)
+  const punch = $derived(name ? `${name}!` : isPokemon ? 'Pokémon?' : 'Animal?')
 </script>
 
-<div class={['title-card', { opener: !name && !playing, kanto: isKanto }]}>
+<div class={['title-card', { opener: !name && !playing, pokemon: isPokemon }]}>
   {#if !name && !playing}
-    <span class="ribbon">{isKanto ? 'Daily · Kanto' : 'Daily challenge'}</span>
+    <span class="ribbon">{ribbon}</span>
   {/if}
-  <h1 style:--letters={isKanto ? punch.length : undefined}>
+  <h1 style:--letters={isPokemon ? punch.length : undefined}>
     <span class="lead">{lead}</span>
-    <span class={['punch', { long: !isKanto && name && name.length >= 7 }]}>{punch}</span>
+    <span class={['punch', { long: !isPokemon && name && name.length >= 7 }]}>{punch}</span>
   </h1>
 </div>
 
@@ -77,7 +83,7 @@
     letter-spacing: .015em;
   }
   .opener .punch { font-size: min(31cqw, 192cqw / var(--letters, 1)); line-height: inherit; }
-  .opener.kanto .lead { margin-bottom: 4cqw; }
+  .opener.pokemon .lead { margin-bottom: 4cqw; }
   @keyframes call {
     from { transform: translateX(-9%) rotate(-4deg) scale(.88); }
   }

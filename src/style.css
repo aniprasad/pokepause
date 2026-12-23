@@ -147,6 +147,7 @@ section {
   z-index: 1;
 }
 /* Reserve the same space for input and results so the silhouette stays put. */
+.response { display: flow-root; }
 .round:not(.compact) .response { min-height: max(96px, 25cqw); }
 .feedback > p, .note {
   color: white;
@@ -404,7 +405,6 @@ dd { font: 400 2.6rem var(--label); }
 .compact section { width: min(94vw, 510px); }
 .compact.on-air .response {
   height: calc(22px + clamp(44px, 11cqw, 56px));
-  display: flow-root;
 }
 .tiny.revealing .response { display: none; }
 .tiny.revealing section { min-height: 66px; display: grid; align-items: center; }

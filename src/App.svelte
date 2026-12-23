@@ -3,7 +3,7 @@
   import logo from './art/logo.svg'
   import { DAY_MS, ROUND_MS, matchesGuess, shareText, streak, utcDay, type Result, type Scores } from './game'
   import { loadScores, saveScores } from './progress'
-  import { isKanto, puzzleFor, puzzleNames } from './roster'
+  import { isPokemon, puzzleFor, puzzleNames, rosterId } from './roster'
   import { ACCENT_MS, REVEAL_MS, createSoundtrack } from './sound'
   import Icon from './Icon.svelte'
   import Spotlight from './Spotlight.svelte'
@@ -309,12 +309,15 @@
   {#if panel === 'help'}
     <h2 id="panel-title">How to play</h2>
     <ol>
-      <li>Press Play now to see today's {isKanto ? 'Pokémon' : 'animal'} silhouette.</li>
+      <li>Press Play now to see today's {isPokemon ? 'Pokémon' : 'animal'} silhouette.</li>
       <li>Type one guess in <strong>{duration} seconds</strong>. A small typo is fine if the name is clear.</li>
       <li>Submit early or let the buzzer check what's in the box.</li>
     </ol>
-    {#if isKanto}
-      <p>All 151 Kanto Pokémon are in play. For Nidoran, add F or M.</p>
+    {#if isPokemon}
+      <p>
+        All {puzzleNames.length} {rosterId === 'gen1-6' ? 'Pokémon from Generations I–VI' : 'Kanto Pokémon'} are in play.
+        For Nidoran, add F or M.
+      </p>
     {/if}
     <p>The daily puzzle changes at midnight UTC. Practice as much as you like without changing your daily score.</p>
   {:else}

@@ -3,5 +3,6 @@ dist/
 .vite/
 *.local
 generation-1.tar.gz
+*.7z
 *.log
 .DS_Store

@@ -29,6 +29,25 @@ describe('one forgiving guess', () => {
     expect(matchesGuess('nidoran m', 'Nidoran♀', pair)).toBe(false)
     expect(matchesGuess('nidoran', 'Nidoran♂', pair)).toBe(false)
   })
+
+  it('accepts simplified spellings without dropping a distinguishing digit', () => {
+    const roster = ['Flabébé', 'Ho-Oh', 'Mime Jr.', 'Porygon', 'Porygon2', 'Porygon-Z']
+    expect(matchesGuess('flabebe', 'Flabébé', roster)).toBe(true)
+    expect(matchesGuess('ho oh', 'Ho-Oh', roster)).toBe(true)
+    expect(matchesGuess('mime jr', 'Mime Jr.', roster)).toBe(true)
+    expect(matchesGuess('porygon 2', 'Porygon2', roster)).toBe(true)
+    expect(matchesGuess('porygon z', 'Porygon-Z', roster)).toBe(true)
+    expect(matchesGuess('porygon', 'Porygon2', roster)).toBe(false)
+    expect(matchesGuess('porygon2', 'Porygon-Z', roster)).toBe(false)
+  })
+
+  it('rejects another species and typos shared by two species', () => {
+    const roster = ['Latias', 'Latios', 'Woobat', 'Swoobat']
+    expect(matchesGuess('latias', 'Latios', roster)).toBe(false)
+    expect(matchesGuess('laties', 'Latias', roster)).toBe(false)
+    expect(matchesGuess('woobat', 'Swoobat', roster)).toBe(false)
+    expect(matchesGuess('swooba', 'Swoobat', roster)).toBe(true)
+  })
 })
 
 describe('daily results', () => {

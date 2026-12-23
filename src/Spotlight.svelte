@@ -2,7 +2,7 @@
   import burst from './art/impact.svg'
   import host from './art/host.svg'
   import whirl from './art/whirl.svg?inline'
-  import { starters, type Puzzle } from './roster'
+  import { generationFor, rosterId, starters, type Puzzle } from './roster'
 
   let { puzzle, playing, revealed }: {
     puzzle: Puzzle
@@ -11,7 +11,7 @@
   } = $props()
 </script>
 
-<div class="spotlight">
+<div class={['spotlight', { pixelated: rosterId === 'kanto' }]}>
   <div class="rays"></div>
   <div class="frame">
     <img class="impact" src={burst} alt="" />
@@ -35,17 +35,17 @@
     {/if}
     {#if playing || revealed}
       <img
-        class={['subject', { masked: playing, sprite: puzzle.dex }]}
+        class={['subject', { masked: playing, pokemon: puzzle.dex }]}
         src={puzzle.art}
         alt={revealed ? puzzle.name : 'Mystery silhouette'}
       />
       {#if revealed && puzzle.dex}
-        <span class="number">#{String(puzzle.dex).padStart(3, '0')} · Gen I</span>
+        <span class="number">#{String(puzzle.dex).padStart(3, '0')} · Gen {generationFor(puzzle.dex)}</span>
       {/if}
     {:else if starters}
       <div class="starters">
         {#each starters as starter (starter.dex)}
-          <img class="sprite" src={starter.art} alt="" />
+          <img src={starter.art} alt="" />
         {/each}
       </div>
     {:else}
@@ -105,8 +105,8 @@
     inset: 19% 17%;
     animation: float 3.5s ease-in-out infinite;
   }
-  .sprite { image-rendering: pixelated; }
-  .subject.sprite {
+  .pixelated .subject, .pixelated .starters img { image-rendering: pixelated; }
+  .subject.pokemon {
     inset-block: 16% 18%;
     height: 66%;
   }
