@@ -342,6 +342,7 @@ dialog h2 { font: 400 2.5rem/1 var(--display); padding-right: 40px; }
 dialog .close { position: absolute; top: 22px; right: 22px; width: 42px; }
 dialog .close:focus-visible { outline-color: #184cc2; }
 dialog p { color: #424064; }
+dialog p + p { margin-top: 12px; }
 ol { margin: 24px 0; padding-left: 1.25em; }
 li + li { margin-top: 12px; }
 li::marker { color: #ae2243; font-weight: 1000; }

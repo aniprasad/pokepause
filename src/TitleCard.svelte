@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { isKanto } from './roster'
+
   let { name, playing }: { name?: string; playing: boolean } = $props()
-  const lead = $derived(name ? `It's ${/^[aeiou]/i.test(name) ? 'an' : 'a'}` : "Who's that")
+  const article = $derived(name && /^[aeiou]/i.test(name) ? 'an' : 'a')
+  const lead = $derived(!name ? "Who's that" : isKanto ? "It's" : `It's ${article}`)
+  const punch = $derived(name ? `${name}!` : isKanto ? 'Pokémon?' : 'Animal?')
 </script>
 
-<div class={['title-card', { opener: !name && !playing }]}>
+<div class={['title-card', { opener: !name && !playing, kanto: isKanto }]}>
   {#if !name && !playing}
-    <span class="ribbon">Daily challenge</span>
+    <span class="ribbon">{isKanto ? 'Daily · Kanto' : 'Daily challenge'}</span>
   {/if}
-  <h1>
+  <h1 style:--letters={isKanto ? punch.length : undefined}>
     <span class="lead">{lead}</span>
-    <span class={['punch', { long: name && name.length >= 7 }]}>{name ? `${name}!` : 'Animal?'}</span>
+    <span class={['punch', { long: !isKanto && name && name.length >= 7 }]}>{punch}</span>
   </h1>
 </div>
 
@@ -63,7 +67,7 @@
   .lead { animation: call .22s cubic-bezier(.19, .89, .31, 1.28); }
   .punch {
     color: var(--gold);
-    font-size: 27cqw;
+    font-size: min(27cqw, 174cqw / var(--letters, 1));
     line-height: 27cqw;
     animation: punch calc(2 * var(--accent)) ease-out;
   }
@@ -72,7 +76,8 @@
     font: 400 19cqw/.97 var(--display);
     letter-spacing: .015em;
   }
-  .opener .punch { font-size: 31cqw; line-height: inherit; }
+  .opener .punch { font-size: min(31cqw, 192cqw / var(--letters, 1)); line-height: inherit; }
+  .opener.kanto .lead { margin-bottom: 4cqw; }
   @keyframes call {
     from { transform: translateX(-9%) rotate(-4deg) scale(.88); }
   }

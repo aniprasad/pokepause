@@ -1,9 +1,9 @@
 <script lang="ts">
   import { flushSync, onMount } from 'svelte'
   import logo from './art/logo.svg'
-  import { animalNames, puzzleFor } from './animals'
   import { DAY_MS, ROUND_MS, matchesGuess, shareText, streak, utcDay, type Result, type Scores } from './game'
   import { loadScores, saveScores } from './progress'
+  import { isKanto, puzzleFor, puzzleNames } from './roster'
   import { ACCENT_MS, REVEAL_MS, createSoundtrack } from './sound'
   import Icon from './Icon.svelte'
   import Spotlight from './Spotlight.svelte'
@@ -33,8 +33,8 @@
   }
 
   const result = $derived(practice ? practiceResult : scores[day])
-  const animal = $derived(puzzleFor(day, practice))
-  const upcoming = $derived(result ? puzzleFor(day, practice + 1).art : animal.art)
+  const puzzle = $derived(puzzleFor(day, practice))
+  const upcoming = $derived(result ? puzzleFor(day, practice + 1).art : puzzle.art)
   let prepared = $state('')
   let loadFailed = $state(false)
   let viewport = $state(window.visualViewport?.height ?? window.innerHeight)
@@ -131,7 +131,7 @@
     phase = 'revealing'
     field?.blur()
     const scored = {
-      solved: matchesGuess(guess, animal.name, animalNames),
+      solved: matchesGuess(guess, puzzle.name, puzzleNames),
       elapsedMs: Math.min(ROUND_MS, Math.max(0, ROUND_MS + Date.now() - deadline)),
     }
     if (practice) {
@@ -231,11 +231,11 @@
     {#if !result && !playing}
       <div class="tune" aria-hidden="true"><span>CH 15</span></div>
     {/if}
-    <Spotlight art={animal.art} name={result ? animal.name : undefined} {playing} />
+    <Spotlight {puzzle} {playing} revealed={!!result} />
     <section aria-label="Guess the silhouette">
       <div aria-live="polite" aria-atomic="true">
-        {#key result ? animal.name : playing}
-          <TitleCard name={result ? animal.name : undefined} {playing} />
+        {#key result ? puzzle.name : playing}
+          <TitleCard name={result ? puzzle.name : undefined} {playing} />
         {/key}
       </div>
 
@@ -309,11 +309,14 @@
   {#if panel === 'help'}
     <h2 id="panel-title">How to play</h2>
     <ol>
-      <li>Press Play now to see today's animal silhouette.</li>
+      <li>Press Play now to see today's {isKanto ? 'Pokémon' : 'animal'} silhouette.</li>
       <li>Type one guess in <strong>{duration} seconds</strong>. A small typo is fine if the name is clear.</li>
       <li>Submit early or let the buzzer check what's in the box.</li>
     </ol>
-    <p>Everyone gets the same daily animal at midnight UTC. Practice as much as you like without changing your daily score.</p>
+    {#if isKanto}
+      <p>All 151 Kanto Pokémon are in play. For Nidoran, add F or M.</p>
+    {/if}
+    <p>The daily puzzle changes at midnight UTC. Practice as much as you like without changing your daily score.</p>
   {:else}
     <h2 id="panel-title">Daily stats</h2>
     <dl>

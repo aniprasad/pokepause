@@ -9,7 +9,10 @@ export function utcDay(now = Date.now()) {
 }
 
 function normalize(name: string) {
-  return name.normalize('NFD').toLowerCase().replace(/[\p{M}\p{P}\s]/gu, '')
+  return name.normalize('NFD').toLowerCase()
+    .replace(/[\p{M}\p{P}\s]/gu, '')
+    .replace(/^nidoran(?:♀|female)$/, 'nidoranf')
+    .replace(/^nidoran(?:♂|male)$/, 'nidoranm')
 }
 
 // After the first mismatch, the remaining letters must agree exactly.

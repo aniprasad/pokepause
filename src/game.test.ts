@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { animalNames, puzzleFor } from './animals'
 import { matchesGuess, shareText, streak, utcDay } from './game'
+import { puzzleFor, puzzleNames } from './roster'
 
 describe('one forgiving guess', () => {
   const animals = ['Elephant', 'Goose', 'Moose']
@@ -21,6 +21,14 @@ describe('one forgiving guess', () => {
     expect(matchesGuess('elefan', 'Elephant', animals)).toBe(false)
     expect(matchesGuess('  ... ', 'Elephant', animals)).toBe(false)
   })
+
+  it('accepts keyboard equivalents for Nidoran without conflating the two species', () => {
+    const pair = ['Nidoran♀', 'Nidoran♂']
+    expect(matchesGuess('Nidoran-F', 'Nidoran♀', pair)).toBe(true)
+    expect(matchesGuess('nidoran male', 'Nidoran♂', pair)).toBe(true)
+    expect(matchesGuess('nidoran m', 'Nidoran♀', pair)).toBe(false)
+    expect(matchesGuess('nidoran', 'Nidoran♂', pair)).toBe(false)
+  })
 })
 
 describe('daily results', () => {
@@ -34,8 +42,8 @@ describe('daily results', () => {
 
   it('cycles through distinct silhouettes without giving away tomorrow on the first practice round', () => {
     const day = utcDay(Date.UTC(2026, 11, 21))
-    const rounds = animalNames.map((_, i) => puzzleFor(day, i).name)
-    expect(new Set(rounds).size).toBe(animalNames.length)
+    const rounds = puzzleNames.map((_, i) => puzzleFor(day, i).name)
+    expect(new Set(rounds).size).toBe(puzzleNames.length)
     expect(rounds[1]).not.toBe(puzzleFor(day + 1).name)
   })
 

@@ -2,11 +2,12 @@
   import burst from './art/impact.svg'
   import host from './art/host.svg'
   import whirl from './art/whirl.svg?inline'
+  import { starters, type Puzzle } from './roster'
 
-  let { art, name, playing }: {
-    art: string
-    name?: string
+  let { puzzle, playing, revealed }: {
+    puzzle: Puzzle
     playing: boolean
+    revealed: boolean
   } = $props()
 </script>
 
@@ -14,7 +15,7 @@
   <div class="rays"></div>
   <div class="frame">
     <img class="impact" src={burst} alt="" />
-    {#if playing || name}
+    {#if playing || revealed}
       <img class="whirl" src={whirl} alt="" />
     {/if}
     {#if playing}
@@ -32,8 +33,21 @@
         <path d="M34 45q11-26 52-23M66 170q2-6 10-7" stroke="#fffbe1" stroke-width="8" stroke-linecap="round" fill="none"/>
       </svg>
     {/if}
-    {#if playing || name}
-      <img class={['subject', { masked: playing }]} src={art} alt={name ?? 'Mystery animal silhouette'} />
+    {#if playing || revealed}
+      <img
+        class={['subject', { masked: playing, sprite: puzzle.dex }]}
+        src={puzzle.art}
+        alt={revealed ? puzzle.name : 'Mystery silhouette'}
+      />
+      {#if revealed && puzzle.dex}
+        <span class="number">#{String(puzzle.dex).padStart(3, '0')} · Gen I</span>
+      {/if}
+    {:else if starters}
+      <div class="starters">
+        {#each starters as starter (starter.dex)}
+          <img class="sprite" src={starter.art} alt="" />
+        {/each}
+      </div>
     {:else}
       <img class="mascot" src={host} alt="" />
     {/if}
@@ -91,6 +105,41 @@
     inset: 19% 17%;
     animation: float 3.5s ease-in-out infinite;
   }
+  .sprite { image-rendering: pixelated; }
+  .subject.sprite {
+    inset-block: 16% 18%;
+    height: 66%;
+  }
+  .starters {
+    position: absolute;
+    inset: 0;
+    animation: float 3.5s ease-in-out infinite;
+  }
+  .starters img {
+    position: absolute;
+    width: 37%;
+    height: 37%;
+    object-fit: contain;
+    filter: drop-shadow(0 1.2cqw #70231d55);
+  }
+  .starters img:first-child { left: 10%; bottom: 16%; }
+  .starters img:nth-child(2) { left: 31.5%; top: 10%; }
+  .starters img:last-child { right: 10%; bottom: 16%; }
+  .number {
+    position: absolute;
+    left: 50%;
+    top: 84%;
+    translate: -50% 0;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: .4em;
+    padding: .28em .75em;
+    font: 900 clamp(.7rem, 3.1cqw, 1.25rem)/1 'Nunito Variable', sans-serif;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  :global(.on-air) .number { visibility: hidden; }
   .masked {
     filter: brightness(0) url(#ink) drop-shadow(-.35cqw .85cqw #fff) drop-shadow(-.25cqw .8cqw #d5633c75);
   }
