@@ -15,9 +15,11 @@ whole roster once per cycle and avoids back-to-back repeats across cycles.
 Daily results stay in this browser, including results from the old 15-second
 rounds. Practice has a separate shuffle and never changes daily stats.
 
-Sound starts muted. Turn on the speaker for an original musical question and
-answer, a soft cue for misses and clues, and three final ticks. The browser
-synthesizes the music. The answer appears in place, with a 1.75-second hold
+Sound starts muted. Turn on the speaker to hear a short call and response on
+fingerpicked nylon guitar and upright piano. The original score uses individual
+[CC0 instrument recordings from Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound).
+The game loads one local audio file on first use. Quiet taps mark misses and
+the last three seconds. The answer appears in place, with a 1.75-second hold
 before the score and controls return. Animations respect reduced motion.
 
 ## Run locally

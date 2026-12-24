@@ -1,4 +1,4 @@
-// Mulberry32 keeps both shuffled decks and synthesized noise reproducible.
+// Mulberry32 keeps the daily and practice shuffles reproducible.
 export function seededRandom(seed: number) {
   let state = seed >>> 0
   return () => {

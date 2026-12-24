@@ -50,11 +50,11 @@
   const round = $derived(onAir || !!result)
   const compact = $derived(viewport < 310 || (round && (viewport < 510 || (keyboardOpen && viewport < 600))))
   const supportsSound = typeof AudioContext !== 'undefined'
-  let audio = $state<AudioContext>()
-  let switchingSound = false
+  let audio: AudioContext | undefined
+  let soundtrack: ReturnType<typeof createSoundtrack> | undefined
+  let soundOn = $state(false)
   let soundError = $state(false)
-  const soundOn = $derived(!!audio && !soundError)
-  const playCue = $derived(audio && soundOn ? createSoundtrack(audio) : undefined)
+  const playCue = $derived(soundOn ? soundtrack?.play : undefined)
   let shareMessage = $state('')
   let dialog: HTMLDialogElement
   let panel = $state<'help' | 'stats'>('help')
@@ -185,23 +185,26 @@
   }
 
   async function toggleSound() {
-    if (switchingSound) return
-    switchingSound = true
+    if (playing) field?.focus({ preventScroll: true })
     try {
-      if (audio) {
-        await audio.close()
-        audio = undefined
+      if (soundOn) {
+        soundOn = false
+        await soundtrack?.fadeOut()
+        if (!soundOn) await audio?.suspend()
       } else {
-        audio = new AudioContext()
-        await audio.resume()
-        playCue?.('on')
+        audio ??= new AudioContext()
+        soundtrack ??= createSoundtrack(audio)
+        soundOn = true
+        soundtrack.play('on')
+        await Promise.all([audio.resume(), soundtrack.ready])
       }
     } catch (error) {
-      if (!(error instanceof DOMException)) throw error
+      if (!(error instanceof DOMException || error instanceof TypeError)) throw error
+      console.error('Could not play the soundtrack', error)
+      soundOn = false
       soundError = true
-    } finally {
-      switchingSound = false
-      if (playing) field?.focus({ preventScroll: true })
+      if (audio && audio.state !== 'closed') await audio.close()
+      audio = undefined
     }
   }
 
@@ -239,7 +242,7 @@
       <button
         class="icon sound"
         aria-label="Sound"
-        title={!supportsSound || soundError ? 'Sound unavailable' : audio ? 'Mute sound' : 'Turn on music and sound'}
+        title={!supportsSound || soundError ? 'Sound unavailable' : soundOn ? 'Mute sound' : 'Turn on music and sound'}
         aria-pressed={soundOn}
         disabled={soundError || !supportsSound}
         onclick={toggleSound}
@@ -351,7 +354,7 @@
       {#if loadFailed}<p role="alert">Couldn't load the next picture. Check your connection and try again.</p>{/if}
       {#if shareMessage}<p role="status">{shareMessage}</p>{/if}
       {#if !canSave}<p role="alert">Browser storage unavailable. New results won't be saved.</p>{/if}
-      {#if soundError}<p role="alert">Sound is unavailable in this browser.</p>{/if}
+      {#if soundError}<p role="alert">Sound is unavailable. You can keep playing muted.</p>{/if}
     </div>
   {/if}
 </div>
