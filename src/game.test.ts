@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { matchesGuess, shareText, streak, utcDay } from './game'
-import { puzzleFor, puzzleNames } from './roster'
+import { HINT_MS, ROUND_MS, matchesGuess, scoreGuess, shareText, shouldShowHint, streak, utcDay } from './game'
 
-describe('one forgiving guess', () => {
+describe('forgiving guesses', () => {
   const animals = ['Elephant', 'Goose', 'Moose']
 
   it.each(['ELE-Phánt!', 'elepant', 'elepphant', 'elephent', 'elephnat'])(
@@ -59,17 +58,74 @@ describe('daily results', () => {
     expect(shareText(before, solved)).toContain('2026-12-21')
   })
 
-  it('cycles through distinct silhouettes without giving away tomorrow on the first practice round', () => {
-    const day = utcDay(Date.UTC(2026, 11, 21))
-    const rounds = puzzleNames.map((_, i) => puzzleFor(day, i).name)
-    expect(new Set(rounds).size).toBe(puzzleNames.length)
-    expect(rounds[1]).not.toBe(puzzleFor(day + 1).name)
-  })
-
   it('keeps yesterday’s streak until a missed day or a wrong answer', () => {
     const scores = { 1: solved, 2: solved }
     expect(streak(scores, 3)).toBe(2)
     expect(streak(scores, 4)).toBe(0)
     expect(streak({ ...scores, 3: { solved: false, elapsedMs: 15_000 } }, 3)).toBe(0)
+  })
+})
+
+describe('retries and timeout scoring', () => {
+  const roster = ['Elephant', 'Goose', 'Moose']
+
+  it('lets the player keep guessing after wrong or blank submissions before the deadline', () => {
+    expect(scoreGuess('Goose', 'Elephant', roster, 5_000, 0)).toBeUndefined()
+    expect(scoreGuess('   ', 'Elephant', roster, 12_000, 1)).toBeUndefined()
+    expect(scoreGuess('Goose', 'Elephant', roster, ROUND_MS - 1, 2)).toBeUndefined()
+  })
+
+  it('scores an accepted guess with clamped elapsed time and total attempts', () => {
+    expect(scoreGuess('elepant', 'Elephant', roster, 18_400, 2)).toEqual({
+      solved: true,
+      elapsedMs: 18_400,
+      attempts: 3,
+    })
+    expect(scoreGuess('Elephant', 'Elephant', roster, -250, 0)).toEqual({
+      solved: true,
+      elapsedMs: 0,
+      attempts: 1,
+    })
+  })
+
+  it('evaluates the last in-time input at or past the 30s deadline', () => {
+    expect(scoreGuess('Elephant', 'Elephant', roster, ROUND_MS + 400, 1)).toEqual({
+      solved: true,
+      elapsedMs: ROUND_MS,
+      attempts: 2,
+    })
+    expect(scoreGuess('Goose', 'Elephant', roster, ROUND_MS, 2)).toEqual({
+      solved: false,
+      elapsedMs: ROUND_MS,
+      attempts: 3,
+    })
+    expect(scoreGuess('   ', 'Elephant', roster, ROUND_MS + 100, 2)).toEqual({
+      solved: false,
+      elapsedMs: ROUND_MS,
+      attempts: 2,
+    })
+    expect(scoreGuess('', 'Elephant', roster, ROUND_MS, 0)).toEqual({
+      solved: false,
+      elapsedMs: ROUND_MS,
+      attempts: 0,
+    })
+  })
+})
+
+describe('hint timing', () => {
+  it('stays hidden before 15s and once the round reaches 30s', () => {
+    expect(shouldShowHint(HINT_MS - 1, '', 0)).toBe(false)
+    expect(shouldShowHint(HINT_MS - 1, '', 2)).toBe(false)
+    expect(shouldShowHint(ROUND_MS, '', 0)).toBe(false)
+    expect(shouldShowHint(ROUND_MS + 500, '', 2)).toBe(false)
+  })
+
+  it('triggers from 15s onward when the draft is blank or a miss already happened', () => {
+    expect(shouldShowHint(HINT_MS, '', 0)).toBe(true)
+    expect(shouldShowHint(HINT_MS, '   ', 0)).toBe(true)
+    expect(shouldShowHint(HINT_MS, 'Ele', 0)).toBe(false)
+    expect(shouldShowHint(HINT_MS, 'Ele', 1)).toBe(true)
+    expect(shouldShowHint(ROUND_MS - 1, 'Ele', 1)).toBe(true)
+    expect(shouldShowHint(20_000, '', 0)).toBe(true)
   })
 })

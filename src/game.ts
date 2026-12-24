@@ -1,7 +1,8 @@
-export const ROUND_MS = 15_000
+export const ROUND_MS = 30_000
+export const HINT_MS = 15_000
 export const DAY_MS = 86_400_000
 
-export type Result = { solved: boolean; elapsedMs: number }
+export type Result = { solved: boolean; elapsedMs: number; attempts?: number }
 export type Scores = Partial<Record<number, Result>>
 
 export function utcDay(now = Date.now()) {
@@ -39,6 +40,27 @@ export function matchesGuess(guess: string, answer: string, roster: readonly str
     const other = normalize(name)
     return other !== target && withinOneEdit(typed, other)
   })
+}
+
+export function scoreGuess(
+  guess: string,
+  answer: string,
+  roster: readonly string[],
+  elapsedMs: number,
+  misses: number,
+): Result | undefined {
+  const hasGuess = guess.trim().length > 0
+  const solved = hasGuess && matchesGuess(guess, answer, roster)
+  if (!solved && elapsedMs < ROUND_MS) return undefined
+  return {
+    solved,
+    elapsedMs: Math.min(ROUND_MS, Math.max(0, elapsedMs)),
+    attempts: misses + (hasGuess ? 1 : 0),
+  }
+}
+
+export function shouldShowHint(elapsedMs: number, draft: string, misses: number): boolean {
+  return elapsedMs >= HINT_MS && elapsedMs < ROUND_MS && (draft.trim().length === 0 || misses > 0)
 }
 
 export function streak(scores: Scores, day: number) {

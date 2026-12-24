@@ -1,100 +1,67 @@
 <script lang="ts">
-  import { isPokemon, rosterId } from './roster'
-
-  const ribbon = {
-    'gen1-6': 'Daily · Gen I–VI',
-    kanto: 'Daily · Kanto',
-    animals: 'Daily challenge',
-  }[rosterId]
+  import { isPokemon } from './roster'
 
   let { name, playing }: { name?: string; playing: boolean } = $props()
   const article = $derived(name && /^[aeiou]/i.test(name) ? 'an' : 'a')
   const lead = $derived(!name ? "Who's that" : isPokemon ? "It's" : `It's ${article}`)
-  const punch = $derived(name ? `${name}!` : isPokemon ? 'Pokémon?' : 'Animal?')
+  const subject = $derived(name ?? (isPokemon ? 'Pokémon' : 'Animal'))
 </script>
 
-<div class={['title-card', { opener: !name && !playing, pokemon: isPokemon }]}>
-  {#if !name && !playing}
-    <span class="ribbon">{ribbon}</span>
-  {/if}
-  <h1 style:--letters={isPokemon ? punch.length : undefined}>
-    <span class="lead">{lead}</span>
-    <span class={['punch', { long: !isPokemon && name && name.length >= 7 }]}>{punch}</span>
-  </h1>
-</div>
+<h1 class={['title-card', { opener: !playing && !name }]} style:--letters={subject.length + 1}>
+  <span class="lead">{lead}</span>
+  <span class="punch">{subject}<span>{name ? '!' : '?'}</span></span>
+</h1>
 
 <style>
-  .title-card {
-    transform: rotate(-4deg);
-    margin-bottom: 6cqw;
-  }
-  .opener {
+  h1 {
     display: grid;
     justify-items: center;
-    transform: rotate(-5deg);
-    margin-bottom: 4cqw;
-  }
-  .ribbon {
-    position: relative;
-    background: var(--ink);
+    margin: 0;
     color: var(--cream);
-    font: 1000 clamp(.72rem, 3.1cqw, 1.3rem)/1 'Nunito Variable', sans-serif;
-    padding: .44em 1em .41em;
-    margin-bottom: 3cqw;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    transform: skew(-12deg);
+    font: 400 9cqw/1.05 var(--display);
+    letter-spacing: -.025em;
+    word-spacing: .09em;
+    white-space: nowrap;
+    transform: rotate(-3deg) skew(-8deg);
+    -webkit-text-stroke: .11em var(--ink);
+    paint-order: stroke fill;
+    text-shadow: .015em .065em var(--ink);
   }
-  .ribbon::before, .ribbon::after {
+  .lead {
+    position: relative;
+    animation: call var(--accent) ease-out;
+  }
+  .opener .lead::before, .opener .lead::after {
     content: '';
     position: absolute;
-    top: 0;
-    height: 100%;
-    background: #ff5050;
-    width: .53em;
+    top: 19%;
+    right: calc(100% + .32em);
+    width: .78em;
+    height: .83em;
+    background: var(--gold);
+    clip-path: polygon(19% 0, 100% 44%, 8% 25%, 19% 0, 8% 25%, 92% 65%, 0 85%, 0 59%, 92% 65%, 8% 25%);
   }
-  .ribbon::before { right: calc(100% + .2em); box-shadow: -.74em 0 #ffdc26, -1.48em 0 #69f5ff; }
-  .ribbon::after { left: calc(100% + .2em); box-shadow: .74em 0 #ffdc26, 1.48em 0 #69f5ff; }
-  h1 {
-    margin: 0;
-    width: 100%;
-    font: 400 16cqw/.99 var(--label);
-    letter-spacing: -.025em;
-    word-spacing: .06em;
-    white-space: nowrap;
-    color: #fffdf1;
+  .opener .lead::after {
+    right: auto;
+    left: calc(100% + .32em);
+    scale: -1 1;
   }
-  h1 span {
-    display: block;
-    -webkit-text-stroke: .105em var(--ink);
-    paint-order: stroke;
-    text-shadow: -.025em .06em var(--ink);
-  }
-  .lead { animation: call .22s cubic-bezier(.19, .89, .31, 1.28); }
   .punch {
     color: var(--gold);
-    font-size: min(27cqw, 174cqw / var(--letters, 1));
-    line-height: 27cqw;
-    animation: punch calc(2 * var(--accent)) ease-out;
+    font-size: min(15.3cqw, 120cqw / var(--letters));
+    line-height: 1.18;
+    -webkit-text-stroke-width: .092em;
+    animation: land var(--accent) cubic-bezier(.2, .85, .32, 1.2) backwards;
   }
-  .long { font-size: 24cqw; }
-  .opener h1 {
-    font: 400 19cqw/.97 var(--display);
-    letter-spacing: .015em;
+  .punch span { color: #ff6849; margin-left: .04em; }
+  :global(.revealing) .punch { animation-delay: var(--accent); }
+  @keyframes call { from { opacity: 0; transform: translateY(-.16em); } }
+  @keyframes land { from { opacity: 0; transform: translateY(.12em) scale(.89); } }
+  :global(.compact) h1 {
+    display: block;
+    font-size: min(6.9cqw, 81cqw / var(--letters), 1.85rem);
+    transform: skew(-6deg);
   }
-  .opener .punch { font-size: min(31cqw, 192cqw / var(--letters, 1)); line-height: inherit; }
-  .opener.pokemon .lead { margin-bottom: 4cqw; }
-  @keyframes call {
-    from { transform: translateX(-9%) rotate(-4deg) scale(.88); }
-  }
-  @keyframes punch {
-    0%, 30% { transform: scale(.68) rotate(5deg); opacity: 0; }
-    50% { transform: scale(1.05); opacity: 1; }
-    76% { transform: scale(.98); }
-  }
-  :global(.compact) .ribbon { display: none; }
-  :global(.compact) .title-card { transform: rotate(-2deg); margin-bottom: 2cqw; }
-  :global(.compact) h1 { font-size: clamp(1.25rem, 9cqw, 2.3rem); }
-  :global(.compact) h1 span { display: inline-block; font-size: inherit; line-height: inherit; }
-  :global(.compact) .punch { margin-left: .1em; }
+  :global(.compact) .punch { display: inline-block; font-size: inherit; margin-left: .3em; }
+  :global(.compact) .lead::before, :global(.compact) .lead::after { display: none; }
 </style>

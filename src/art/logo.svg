@@ -1,6 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke="#101437" stroke-width="4">
-  <path d="M10 14 61 7 53 53 3 60Z" fill="#101437"/>
-  <path d="M11 10 61 3 53 49 3 56Z" fill="#ff4f50"/>
-  <path d="M13 12 58 6l-1 5-44 6Z" fill="#ff9582" stroke="none"/>
-  <path d="m21 19 10-1-5 23-10 1Zm17-2 10-1-5 23-10 1Z" fill="#ffeb50" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Hand-warmed coastal broadcast sun disc (optically centered with offset shadow) -->
+    <path id="sun-disc" d="M31.4 6.2 C45.8 5.8 57.0 16.6 56.7 31.1 C56.4 45.7 45.4 56.4 30.8 56.1 C16.2 55.8 5.8 45.3 6.2 30.9 C6.6 16.4 17.3 6.6 31.4 6.2 Z"/>
+    <!-- Sculpted calligraphic-italic pause strokes with crisp separation for 16px -->
+    <path id="pause-bars" d="M23.0 19.6 C26.0 19.2 28.0 20.4 27.8 23.0 L25.4 41.8 C25.0 44.3 22.8 45.4 19.8 45.0 C17.2 44.6 16.0 43.1 16.4 40.6 L19.0 22.4 C19.4 20.4 20.7 19.8 23.0 19.6 Z M40.2 18.4 C43.2 18.0 45.2 19.2 45.0 21.8 L42.6 40.6 C42.2 43.1 40.0 44.2 37.0 43.8 C34.4 43.4 33.2 41.9 33.6 39.4 L36.2 21.2 C36.6 19.2 37.9 18.6 40.2 18.4 Z"/>
+  </defs>
+
+  <!-- Subtle dark petrol cel-ink offset shadow -->
+  <use href="#sun-disc" x="1.5" y="1.9" fill="#103452" stroke="#103452" stroke-width="4.0" stroke-linejoin="round"/>
+  <!-- Outer dark petrol ink contour + persimmon sun body -->
+  <use href="#sun-disc" fill="#ef5439" stroke="#103452" stroke-width="4.0" stroke-linejoin="round"/>
+
+  <!-- Warm coastal sunshine crescent highlight curving cleanly above pause strokes -->
+  <path d="M10.8 34.4 C9.4 21.0 18.6 10.2 31.8 9.8 C39.2 9.6 45.4 12.2 49.4 16.8 C44.2 13.7 38.0 12.8 31.6 13.9 C20.8 15.8 13.8 23.9 10.8 34.4 Z" fill="#ffd351"/>
+
+  <!-- Pause bars: crisp cel shadow + fine petrol keyline behind warm ivory fill -->
+  <use href="#pause-bars" x="1.2" y="1.6" fill="#103452" stroke="#103452" stroke-width="2.4" stroke-linejoin="round"/>
+  <use href="#pause-bars" fill="#103452" stroke="#103452" stroke-width="2.4" stroke-linejoin="round"/>
+  <use href="#pause-bars" fill="#fff9e2"/>
 </svg>

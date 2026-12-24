@@ -1,7 +1,6 @@
 import { mount } from 'svelte'
-import '@fontsource/bangers/latin-400.css'
-import '@fontsource/lilita-one/latin-400.css'
-import '@fontsource-variable/nunito'
+import '@fontsource/dela-gothic-one/latin-400.css'
+import '@fontsource-variable/figtree'
 import './style.css'
 import App from './App.svelte'
 

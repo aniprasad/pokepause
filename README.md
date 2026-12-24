@@ -1,19 +1,24 @@
 # PokéPause
 
-Play a cartoon break in your browser. Guess the silhouette in 15 seconds, or
-let the buzzer check the name you've typed. A single typo counts when it
-identifies only one answer.
+Play a 30-second cartoon break in your browser. Press Enter or Guess as many
+times as you like. A miss clears the box without resetting the clock. At the
+buzzer, the game checks the last name you typed in time. A single typo counts
+when it identifies only one answer.
 
-Sound starts muted. Turn on the speaker before you play to hear an original
-musical question, three final ticks and an answering fanfare, even on a miss.
-The music is synthesized in the browser. The silhouette appears immediately.
-Submitting or reaching the buzzer locks in the result and reveals the answer
-in place. The blue results screen, score and controls return after the
-1.75-second fanfare, even when muted.
-Animations respect your device's reduced motion setting.
+After 15 seconds, one clue appears if the box is empty or you've missed a
+guess. You won't get interrupted while drafting your first answer. Clues work
+offline; the Pokémon facts use [PokéAPI data](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv),
+not copied Pokédex descriptions.
 
-Everyone on the same roster gets the same daily round at midnight UTC.
-Results stay in the current browser; practice rounds don't affect daily stats.
+Each roster gets a shared daily draw at midnight UTC. The game shuffles the
+whole roster once per cycle and avoids back-to-back repeats across cycles.
+Daily results stay in this browser, including results from the old 15-second
+rounds. Practice has a separate shuffle and never changes daily stats.
+
+Sound starts muted. Turn on the speaker for an original musical question and
+answer, a soft cue for misses and clues, and three final ticks. The browser
+synthesizes the music. The answer appears in place, with a 1.75-second hold
+before the score and controls return. Animations respect reduced motion.
 
 ## Run locally
 
