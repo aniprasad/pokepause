@@ -3,7 +3,7 @@
   import wordmark from './art/wordmark.svg'
   import { clueFor } from './clues'
   import {
-    DAY_MS, HINT_MS, ROUND_MS, scoreGuess, shareText, shouldShowHint, streak, utcDay, type Result, type Scores,
+    DAY_MS, HINT_MS, ROUND_MS, scoreGuess, shouldShowHint, streak, utcDay, type Result, type Scores,
   } from './game'
   import { LEGACY_ROUND_MS, loadScores, saveScores } from './progress'
   import { isPokemon, legacyPuzzleFor, puzzleFor, puzzleNames, rosterId } from './roster'
@@ -55,7 +55,6 @@
   let soundOn = $state(false)
   let soundError = $state(false)
   const playCue = $derived(soundOn ? soundtrack?.play : undefined)
-  let shareMessage = $state('')
   let dialog: HTMLDialogElement
   let panel = $state<'help' | 'stats'>('help')
 
@@ -93,7 +92,6 @@
       day = utcDay()
       practice = 0
       remaining = ROUND_MS
-      shareMessage = ''
     }
   }
 
@@ -125,7 +123,6 @@
       guess = ''
       misses = 0
       clue = ''
-      shareMessage = ''
       remaining = ROUND_MS
       deadline = Date.now() + ROUND_MS
     })
@@ -205,24 +202,6 @@
       soundError = true
       if (audio && audio.state !== 'closed') await audio.close()
       audio = undefined
-    }
-  }
-
-  async function share() {
-    if (!result) return
-    const text = shareText(day, result)
-    try {
-      if (navigator.share) {
-        await navigator.share({ text })
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(text)
-        shareMessage = 'Result copied!'
-      } else {
-        shareMessage = text
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException)) throw error
-      if (error.name !== 'AbortError') shareMessage = `Copy your result:\n${text}`
     }
   }
 </script>
@@ -336,10 +315,6 @@
             {/if}
             {#if result && practice}
               <button class="secondary" onclick={() => practice = 0}>Daily result</button>
-            {:else if result}
-              <button class="secondary" aria-label="Share daily result" onclick={share}>
-                <Icon name="share" /> Share
-              </button>
             {/if}
           </div>
           {#if !result}
@@ -349,10 +324,9 @@
       {/if}
     </section>
   </main>
-  {#if loadFailed || shareMessage || !canSave || soundError}
+  {#if loadFailed || !canSave || soundError}
     <div class="notes">
       {#if loadFailed}<p role="alert">Couldn't load the next picture. Check your connection and try again.</p>{/if}
-      {#if shareMessage}<p role="status">{shareMessage}</p>{/if}
       {#if !canSave}<p role="alert">Browser storage unavailable. New results won't be saved.</p>{/if}
       {#if soundError}<p role="alert">Sound is unavailable. You can keep playing muted.</p>{/if}
     </div>

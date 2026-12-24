@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HINT_MS, ROUND_MS, matchesGuess, scoreGuess, shareText, shouldShowHint, streak, utcDay } from './game'
+import { HINT_MS, ROUND_MS, matchesGuess, scoreGuess, shouldShowHint, streak, utcDay } from './game'
 
 describe('forgiving guesses', () => {
   const animals = ['Elephant', 'Goose', 'Moose']
@@ -55,7 +55,6 @@ describe('daily results', () => {
   it('switches days at midnight UTC regardless of the local timezone', () => {
     const before = utcDay(Date.parse('2026-12-21T18:59:59-05:00'))
     expect(utcDay(Date.parse('2026-12-22T09:00:00+09:00'))).toBe(before + 1)
-    expect(shareText(before, solved)).toContain('2026-12-21')
   })
 
   it('keeps yesterday’s streak until a missed day or a wrong answer', () => {

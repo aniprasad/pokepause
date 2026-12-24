@@ -69,9 +69,3 @@ export function streak(scores: Scores, day: number) {
   while (scores[cursor--]?.solved) count++
   return count
 }
-
-export function shareText(day: number, result: Result) {
-  const date = new Date(day * DAY_MS).toISOString().slice(0, 10)
-  const summary = result.solved ? `Solved in ${(result.elapsedMs / 1000).toFixed(1)}s!` : 'Stumped today!'
-  return `PokéPause · Daily silhouette · ${date}\n${summary}`
-}

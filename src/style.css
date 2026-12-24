@@ -169,7 +169,6 @@ main {
   font: 900 clamp(1rem, var(--height) * .024, 1.38rem)/1.15 'Figtree Variable', sans-serif;
   text-shadow: none;
 }
-.secondary svg { width: 1.15em; height: 1.15em; }
 .rules, .retry, .outcome {
   gap: .55em;
   font-size: clamp(1rem, var(--height) * .024, 1.5rem);
@@ -271,7 +270,6 @@ input::placeholder { color: #677685; }
   padding: .38em 1em;
   color: white;
   background: var(--ink);
-  white-space: pre-line;
   text-align: center;
 }
 

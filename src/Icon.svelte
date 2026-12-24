@@ -1,6 +1,6 @@
 <script lang="ts">
   let { name }: {
-    name: 'play' | 'help' | 'stats' | 'sound' | 'mute' | 'share' | 'arrow' | 'close' | 'again' | 'hint' | 'check' | 'clock'
+    name: 'play' | 'help' | 'stats' | 'sound' | 'mute' | 'arrow' | 'close' | 'again' | 'hint' | 'check' | 'clock'
   } = $props()
 </script>
 
@@ -20,9 +20,6 @@
     <rect x="11" y="16" width="2" height="2" fill="currentColor" stroke="none"/>
   {:else if name === 'stats'}
     <path d="M3 13h4v7H3ZM10 8h4v12h-4ZM17 4h4v16h-4Z" fill="currentColor" stroke="none"/>
-  {:else if name === 'share'}
-    <path d="M4 13v7h16v-7"/>
-    <path d="M12 3 7 8h4v8h2V8h4Z" fill="currentColor" stroke="none"/>
   {:else if name === 'arrow'}
     <path d="M3 11h12V6l6 6-6 6v-5H3Z" fill="currentColor" stroke="none"/>
   {:else if name === 'again'}
