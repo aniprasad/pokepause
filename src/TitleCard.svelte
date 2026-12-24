@@ -1,14 +1,10 @@
 <script lang="ts">
-  import { isPokemon } from './roster'
-
   let { name, playing }: { name?: string; playing: boolean } = $props()
-  const article = $derived(name && /^[aeiou]/i.test(name) ? 'an' : 'a')
-  const lead = $derived(!name ? "Who's that" : isPokemon ? "It's" : `It's ${article}`)
-  const subject = $derived(name ?? (isPokemon ? 'Pokémon' : 'Animal'))
+  const subject = $derived(name ?? 'Pokémon')
 </script>
 
 <h1 class={['title-card', { opener: !playing && !name }]} style:--letters={subject.length + 1}>
-  <span class="lead">{lead}</span>
+  <span class="lead">{name ? "It's" : "Who's that"}</span>
   <span class="punch">{subject}<span>{name ? '!' : '?'}</span></span>
 </h1>
 

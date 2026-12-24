@@ -1,16 +1,17 @@
 # PokéPause
 
-Play a 30-second cartoon break in your browser. Press Enter or Guess as many
-times as you like. A miss clears the box without resetting the clock. At the
-buzzer, the game checks the last name you typed in time. A single typo counts
-when it identifies only one answer.
+[Play PokéPause](https://aniprasad.github.io/pokepause/) — guess a Pokémon
+from its silhouette in 30 seconds. All 721 Pokémon from Generations I–VI are
+in play. Press Enter or Guess as often as you like. A miss clears the box
+without resetting the clock. At the buzzer, the game checks the last name you
+typed in time. A single typo counts when it identifies only one answer.
 
 After 15 seconds, one clue appears if the box is empty or you've missed a
 guess. You won't get interrupted while drafting your first answer. Clues work
 offline; the Pokémon facts use [PokéAPI data](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv),
 not copied Pokédex descriptions.
 
-Each roster gets a shared daily draw at midnight UTC. The game shuffles the
+Everyone gets the same daily draw at midnight UTC. The game shuffles the
 whole roster once per cycle and avoids back-to-back repeats across cycles.
 Daily results stay in this browser, including results from the old 15-second
 rounds. Practice has a separate shuffle and never changes daily stats.
@@ -24,7 +25,8 @@ before the score and controls return. Animations respect reduced motion.
 
 ## Run locally
 
-Use Node.js 22.12+ or 24+ and npm.
+Use Node.js 22.12+ or 24+ and npm. The illustrations are included in the
+repository. No archive, external API, or extra setup is needed to play.
 
 ```sh
 npm ci
@@ -35,45 +37,48 @@ npm run dev
 tests. `npm run build` generates the static site in `dist` with relative asset
 paths for project hosting. Use `npm run preview` to serve that build locally.
 
-## Local artwork
+## Publishing
 
-The development server prefers the Gen I–VI illustrations, then the Kanto
-sprites, then the seven original animals. Each roster has separate scores.
-Both imported packs stay in Git-ignored directories under `src/art`. A static
-build always uses the animal illustrations.
+GitHub Actions builds and deploys `dist` to GitHub Pages on pushes to `main`.
+For a new deployment, set **Settings → Pages → Source** to **GitHub Actions**
+and run the **Deploy PokéPause** workflow. The daily draw runs in the browser,
+so changing puzzles doesn't require a scheduled build.
 
-### Generations I–VI
+## Artwork
 
-Use the **Organized** 7z archive with Python 3.10+ and Pillow with WebP support:
+`src/art/pokemon.json` maps Pokédex numbers to answers. The game loads the
+three starters and the next puzzle from `public/pokemon` on demand, not the
+entire collection at startup. Keep the roster order stable so existing daily
+results still match.
+
+To **regenerate** the illustrations from the organized archive, use Python
+3.10+ and Pillow with WebP support:
 
 ```powershell
 python -m pip install Pillow "py7zr>=1.1.4,<2"
 python .\scripts\import_artwork.py ".\Sugimori Pokémon Gen1-9 DLC3 Organized.7z"
-npm run dev
 ```
 
 The importer selects the 721 numbered PNGs directly inside the first six
 generation folders under `Pokémon By Generation`. It skips alternate artwork,
-forms and later generations. It crops transparent margins without upscaling and
-writes individual WebP files and a shuffled index to `illustrations.local`.
-The game loads just the three starters and the next puzzle before play.
-Run `python -B -m unittest discover -s scripts` to test the importer with
-small generated images, without the archive.
+forms and later generations. It crops transparent margins without upscaling.
+Run `python -B -m unittest discover -s scripts` to test the importer without
+the archive.
 
-To switch back, move `illustrations.local` out of the project and restart the
-server. The original archive and any previous Kanto pack are left untouched.
-
-### Kanto sprites
-
-With Python 3.10+ and Pillow installed, supply the Generation I archive with
-the Pokémon Yellow Game Boy Color front sprites:
+The optional Kanto sprite playtest uses its own local scores. With Pillow and
+a local Generation I sprite archive, run:
 
 ```powershell
 python .\scripts\import_kanto.py .\generation-1.tar.gz
-npm run dev
+npm run dev -- --mode kanto
 ```
 
-The importer reads only `pokemon/main-sprites/yellow/gbc/1.png` through
-`151.png`, removes edge-connected white backgrounds and writes a shuffled
-roster to `src/art/kanto.local/roster.json`. To return to the animal playtest,
-move both local packs out of the project and restart the server.
+The archive and generated `src/art/kanto.local` sprites are not part of the
+published site.
+
+## Credits
+
+PokéPause is an unofficial fan game, not affiliated with or endorsed by the
+rights holders. Pokémon artwork © Pokémon, Nintendo, Creatures Inc. and
+GAME FREAK inc. Pokémon and Pokémon character names are trademarks of
+Nintendo. See [Pokémon legal information](https://www.pokemon.com/us/legal/information).

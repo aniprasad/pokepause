@@ -6,7 +6,7 @@
     DAY_MS, HINT_MS, ROUND_MS, scoreGuess, shouldShowHint, streak, utcDay, type Result, type Scores,
   } from './game'
   import { LEGACY_ROUND_MS, loadScores, saveScores } from './progress'
-  import { isPokemon, legacyPuzzleFor, puzzleFor, puzzleNames, rosterId } from './roster'
+  import { legacyPuzzleFor, puzzleFor, puzzleNames, rosterId } from './roster'
   import { ACCENT_MS, REVEAL_MS, createSoundtrack } from './sound'
   import Icon from './Icon.svelte'
   import Spotlight from './Spotlight.svelte'
@@ -338,18 +338,17 @@
   {#if panel === 'help'}
     <h2 id="panel-title">How to play</h2>
     <ol>
-      <li>Press Play to see today's {isPokemon ? 'Pokémon' : 'animal'} silhouette.</li>
+      <li>Press Play to see today's Pokémon silhouette.</li>
       <li>Guess as often as you like in <strong>{duration} seconds</strong>. A small typo is fine if the name is clear.</li>
       <li>After {HINT_MS / 1000} seconds, a clue appears if the box is empty or you've missed a guess.</li>
       <li>Press Enter or Guess to submit. The buzzer checks whatever's still in the box.</li>
     </ol>
-    {#if isPokemon}
-      <p>
-        All {puzzleNames.length} {rosterId === 'gen1-6' ? 'Pokémon from Generations I–VI' : 'Kanto Pokémon'} are in play.
-        For Nidoran, add F or M.
-      </p>
-    {/if}
+    <p>
+      All {puzzleNames.length} {rosterId === 'gen1-6' ? 'Pokémon from Generations I–VI' : 'Kanto Pokémon'} are in play.
+      For Nidoran, add F or M.
+    </p>
     <p>The daily puzzle changes at midnight UTC. Practice as much as you like without changing your daily score.</p>
+    <p><small>Unofficial fan game. Pokémon artwork © Pokémon, Nintendo, Creatures Inc. and GAME FREAK inc. Pokémon and Pokémon character names are trademarks of Nintendo.</small></p>
   {:else}
     <h2 id="panel-title">Daily stats</h2>
     <dl>

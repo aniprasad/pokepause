@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { utcDay } from './game'
-import { legacyPuzzleFor, puzzleFor, puzzleNames } from './roster'
+import { legacyPuzzleFor, puzzleFor, puzzleNames, starters } from './roster'
+
+it('pairs every Gen I–VI puzzle with its own bundled illustration', () => {
+  const pictures = import.meta.glob('../public/pokemon/*.webp')
+  const puzzles = puzzleNames.map((_, day) => puzzleFor(day))
+  expect(puzzles).toHaveLength(721)
+  expect(new Set(puzzles.map(puzzle => puzzle.dex)).size).toBe(721)
+  expect(starters.map(puzzle => puzzle.name)).toEqual(['Bulbasaur', 'Charmander', 'Squirtle'])
+  for (const { dex, art } of puzzles) {
+    const path = `pokemon/${String(dex).padStart(4, '0')}.webp`
+    expect(art).toBe(`${import.meta.env.BASE_URL}${path}`)
+    expect(pictures[`../public/${path}`], path).toBeDefined()
+  }
+})
 
 describe('daily shuffled bag', () => {
   const count = puzzleNames.length

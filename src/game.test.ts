@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { HINT_MS, ROUND_MS, matchesGuess, scoreGuess, shouldShowHint, streak, utcDay } from './game'
 
-describe('forgiving guesses', () => {
-  const animals = ['Elephant', 'Goose', 'Moose']
+const roster = ['Pikachu', 'Latias', 'Latios']
 
-  it.each(['ELE-Phánt!', 'elepant', 'elepphant', 'elephent', 'elephnat'])(
+describe('forgiving guesses', () => {
+  it.each(['PI-Káchu!', 'pikchu', 'pikaachu', 'pikacho', 'pikahcu'])(
     'accepts an unambiguous %s',
-    (guess) => expect(matchesGuess(guess, 'Elephant', animals)).toBe(true),
+    (guess) => expect(matchesGuess(guess, 'Pikachu', roster)).toBe(true),
   )
 
   it('gives an exact name priority and refuses a typo shared by two answers', () => {
-    expect(matchesGuess('goose', 'Goose', animals)).toBe(true)
-    expect(matchesGuess('goose', 'Moose', animals)).toBe(false)
-    expect(matchesGuess('loose', 'Moose', animals)).toBe(false)
-    expect(matchesGuess('loose', 'Goose', animals)).toBe(false)
+    expect(matchesGuess('latias', 'Latias', roster)).toBe(true)
+    expect(matchesGuess('latias', 'Latios', roster)).toBe(false)
+    expect(matchesGuess('laties', 'Latias', roster)).toBe(false)
+    expect(matchesGuess('laties', 'Latios', roster)).toBe(false)
   })
 
   it('rejects multiple edits and empty guesses', () => {
-    expect(matchesGuess('elefan', 'Elephant', animals)).toBe(false)
-    expect(matchesGuess('  ... ', 'Elephant', animals)).toBe(false)
+    expect(matchesGuess('pika', 'Pikachu', roster)).toBe(false)
+    expect(matchesGuess('  ... ', 'Pikachu', roster)).toBe(false)
   })
 
   it('accepts keyboard equivalents for Nidoran without conflating the two species', () => {
@@ -40,10 +40,8 @@ describe('forgiving guesses', () => {
     expect(matchesGuess('porygon2', 'Porygon-Z', roster)).toBe(false)
   })
 
-  it('rejects another species and typos shared by two species', () => {
-    const roster = ['Latias', 'Latios', 'Woobat', 'Swoobat']
-    expect(matchesGuess('latias', 'Latios', roster)).toBe(false)
-    expect(matchesGuess('laties', 'Latias', roster)).toBe(false)
+  it('distinguishes species that differ by one leading letter', () => {
+    const roster = ['Woobat', 'Swoobat']
     expect(matchesGuess('woobat', 'Swoobat', roster)).toBe(false)
     expect(matchesGuess('swooba', 'Swoobat', roster)).toBe(true)
   })
@@ -66,21 +64,19 @@ describe('daily results', () => {
 })
 
 describe('retries and timeout scoring', () => {
-  const roster = ['Elephant', 'Goose', 'Moose']
-
   it('lets the player keep guessing after wrong or blank submissions before the deadline', () => {
-    expect(scoreGuess('Goose', 'Elephant', roster, 5_000, 0)).toBeUndefined()
-    expect(scoreGuess('   ', 'Elephant', roster, 12_000, 1)).toBeUndefined()
-    expect(scoreGuess('Goose', 'Elephant', roster, ROUND_MS - 1, 2)).toBeUndefined()
+    expect(scoreGuess('Latias', 'Pikachu', roster, 5_000, 0)).toBeUndefined()
+    expect(scoreGuess('   ', 'Pikachu', roster, 12_000, 1)).toBeUndefined()
+    expect(scoreGuess('Latios', 'Pikachu', roster, ROUND_MS - 1, 2)).toBeUndefined()
   })
 
   it('scores an accepted guess with clamped elapsed time and total attempts', () => {
-    expect(scoreGuess('elepant', 'Elephant', roster, 18_400, 2)).toEqual({
+    expect(scoreGuess('pikchu', 'Pikachu', roster, 18_400, 2)).toEqual({
       solved: true,
       elapsedMs: 18_400,
       attempts: 3,
     })
-    expect(scoreGuess('Elephant', 'Elephant', roster, -250, 0)).toEqual({
+    expect(scoreGuess('Pikachu', 'Pikachu', roster, -250, 0)).toEqual({
       solved: true,
       elapsedMs: 0,
       attempts: 1,
@@ -88,22 +84,22 @@ describe('retries and timeout scoring', () => {
   })
 
   it('evaluates the last in-time input at or past the 30s deadline', () => {
-    expect(scoreGuess('Elephant', 'Elephant', roster, ROUND_MS + 400, 1)).toEqual({
+    expect(scoreGuess('Pikachu', 'Pikachu', roster, ROUND_MS + 400, 1)).toEqual({
       solved: true,
       elapsedMs: ROUND_MS,
       attempts: 2,
     })
-    expect(scoreGuess('Goose', 'Elephant', roster, ROUND_MS, 2)).toEqual({
+    expect(scoreGuess('Latias', 'Pikachu', roster, ROUND_MS, 2)).toEqual({
       solved: false,
       elapsedMs: ROUND_MS,
       attempts: 3,
     })
-    expect(scoreGuess('   ', 'Elephant', roster, ROUND_MS + 100, 2)).toEqual({
+    expect(scoreGuess('   ', 'Pikachu', roster, ROUND_MS + 100, 2)).toEqual({
       solved: false,
       elapsedMs: ROUND_MS,
       attempts: 2,
     })
-    expect(scoreGuess('', 'Elephant', roster, ROUND_MS, 0)).toEqual({
+    expect(scoreGuess('', 'Pikachu', roster, ROUND_MS, 0)).toEqual({
       solved: false,
       elapsedMs: ROUND_MS,
       attempts: 0,
@@ -122,9 +118,9 @@ describe('hint timing', () => {
   it('triggers from 15s onward when the draft is blank or a miss already happened', () => {
     expect(shouldShowHint(HINT_MS, '', 0)).toBe(true)
     expect(shouldShowHint(HINT_MS, '   ', 0)).toBe(true)
-    expect(shouldShowHint(HINT_MS, 'Ele', 0)).toBe(false)
-    expect(shouldShowHint(HINT_MS, 'Ele', 1)).toBe(true)
-    expect(shouldShowHint(ROUND_MS - 1, 'Ele', 1)).toBe(true)
+    expect(shouldShowHint(HINT_MS, 'Pika', 0)).toBe(false)
+    expect(shouldShowHint(HINT_MS, 'Pika', 1)).toBe(true)
+    expect(shouldShowHint(ROUND_MS - 1, 'Pika', 1)).toBe(true)
     expect(shouldShowHint(20_000, '', 0)).toBe(true)
   })
 })

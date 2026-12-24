@@ -1,4 +1,4 @@
-"""Prepare the local Gen I–VI playtest from an organized artwork archive."""
+"""Rebuild the Gen I–VI Pokémon illustrations and roster from an organized archive."""
 
 import argparse
 from io import BytesIO
@@ -12,7 +12,7 @@ from PIL import Image
 from py7zr import Py7zIO, SevenZipFile, WriterFactory
 
 
-OUTPUT = Path(__file__).resolve().parents[1] / "src" / "art" / "illustrations.local"
+ROOT = Path(__file__).resolve().parents[1]
 BASE_FORM = re.compile(
     r"(?:[^/]+/)?Pokémon By Generation/Generation ([1-6]) Pokémon/([0-9]{4}) ([\w' .-]+)\.png"
 )
@@ -97,11 +97,12 @@ class ArtworkWriter(WriterFactory):
         return ArtworkBuffer(self.folder / f"{dex:04d}.webp")
 
 
-def import_artwork(source, output=OUTPUT):
+def import_artwork(source, root=ROOT):
+    output = root / "public" / "pokemon"
+    manifest = root / "src" / "art" / "pokemon.json"
     with SevenZipFile(source, max_extract_size=1024**3) as archive:
         selected = select_base_forms(archive.list())
-        output.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(dir=output) as temp:
+        with TemporaryDirectory(dir=root) as temp:
             stage = Path(temp)
             targets = [path for path, _ in selected.values()]
             archive.extract(targets=targets, factory=ArtworkWriter(stage))
@@ -110,13 +111,17 @@ def import_artwork(source, output=OUTPUT):
                 filename = f"{dex:04d}.webp"
                 if not (stage / filename).is_file():
                     raise ValueError(f"Missing processed artwork for #{dex}")
-                roster.append({"dex": dex, "name": name, "art": f"/src/art/illustrations.local/{filename}"})
+                roster.append({"dex": dex, "name": name})
+            # Preserve the order used by existing daily scores.
             random.Random(len(roster)).shuffle(roster)
-            manifest = stage / "roster.json"
-            manifest.write_text(json.dumps(roster, separators=(",", ":")), encoding="utf-8")
+            index = stage / "pokemon.json"
+            rows = (json.dumps(entry, ensure_ascii=False) for entry in roster)
+            index.write_text("[\n  " + ",\n  ".join(rows) + "\n]\n", encoding="utf-8")
+            output.mkdir(parents=True, exist_ok=True)
+            manifest.parent.mkdir(parents=True, exist_ok=True)
             for image in stage.glob("*.webp"):
                 image.replace(output / image.name)
-            manifest.replace(output / manifest.name)
+            index.replace(manifest)
     return len(roster)
 
 
@@ -124,4 +129,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     count = import_artwork(parser.parse_args().archive)
-    print(f"Prepared {count} local illustrations in {OUTPUT}")
+    print(f"Prepared {count} illustrations in {ROOT / 'public' / 'pokemon'}")

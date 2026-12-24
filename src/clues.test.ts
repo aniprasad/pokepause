@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEX_CLUE_INDEX, POKEMON_CLUES } from './clue-data'
 import { clueFor } from './clues'
-import type { Puzzle } from './roster'
-
-const ANIMALS = ['Elephant', 'Octopus', 'Whale', 'Giraffe', 'Snail', 'Rabbit', 'Turtle'] as const
 
 const GENERATIONS = [
   { name: 'Gen I', start: 1, end: 151 },
@@ -40,10 +37,6 @@ describe('spoiler-safe clues', () => {
     const a = clueFor({ name: 'Pikachu', art: '/art/025-pikachu.png', dex: 25 })
     const b = clueFor({ name: 'Pikachu', art: 'https://example.invalid/spoiler-electric-mouse.svg', dex: 25 })
     expect(a).toBe(b)
-
-    const animalA = clueFor({ name: 'Elephant', art: '/art/animals/elephant-trunk.svg' })
-    const animalB = clueFor({ name: 'Elephant', art: '' })
-    expect(animalA).toBe(animalB)
   })
 
   it('avoids uniquely identifying clues and shares every Pokémon clue across many species', () => {
@@ -104,25 +97,8 @@ describe('spoiler-safe clues', () => {
     }
   })
 
-  it('provides subtle, spoiler-safe hand-authored clues for all 7 fallback animals', () => {
-    const forbidden = /elephant|octopus|whale|giraffe|snail|rabbit|turtle|trunk|tusk|tentacle|ink|blowhole|neck|spots|shell|slime|carrot|ears|hop/i
-    const seen = new Set<string>()
-
-    for (const name of ANIMALS) {
-      const puzzle: Puzzle = { name, art: `/art/animals/${name.toLowerCase()}.svg` }
-      const clue = clueFor(puzzle)
-      expect(isCleanSingleSentence(clue), `${name}: "${clue}"`).toBe(true)
-      expect(clue).not.toMatch(forbidden)
-      expect(clueFor({ name: `  ${name.toLowerCase()}  `, art: '' })).toBe(clue)
-      seen.add(clue)
-    }
-
-    expect(seen.size).toBe(ANIMALS.length)
-  })
-
-  it('falls back safely for unknown puzzles or out-of-range dex values', () => {
+  it('falls back safely for out-of-range dex values', () => {
     for (const puzzle of [
-      { name: 'Mystery', art: '/mystery.png' },
       { name: 'MissingNo', art: '', dex: 0 },
       { name: 'Rowlet', art: '', dex: 722 },
       { name: 'Broken', art: '', dex: 25.5 },

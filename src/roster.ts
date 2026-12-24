@@ -1,41 +1,24 @@
-import elephant from './art/animals/elephant.svg'
-import octopus from './art/animals/octopus.svg'
-import whale from './art/animals/whale.svg'
-import giraffe from './art/animals/giraffe.svg'
-import snail from './art/animals/snail.svg'
-import rabbit from './art/animals/rabbit.svg'
-import turtle from './art/animals/turtle.svg'
+import species from './art/pokemon.json'
 import { seededRandom } from './random'
 
-export type Puzzle = { name: string; art: string; dex?: number }
-type Pokemon = Required<Puzzle>
+export type Puzzle = { dex: number; name: string; art: string }
 
-const animals = [
-  { name: 'Elephant', art: elephant },
-  { name: 'Octopus', art: octopus },
-  { name: 'Whale', art: whale },
-  { name: 'Giraffe', art: giraffe },
-  { name: 'Snail', art: snail },
-  { name: 'Rabbit', art: rabbit },
-  { name: 'Turtle', art: turtle },
-]
+async function loadKantoSprites() {
+  const packs = import.meta.glob<Puzzle[]>('./art/kanto.local/roster.json', { import: 'default' })
+  const load = packs['./art/kanto.local/roster.json']
+  if (!load) throw new Error('Import the Kanto sprites with scripts/import_kanto.py before using Kanto mode.')
+  return load()
+}
 
-// Load only the preferred local pack, never the old sprite data alongside the illustrations.
-const packs = import.meta.env.DEV
-  ? import.meta.glob<Pokemon[]>([
-      './art/illustrations.local/roster.json',
-      './art/kanto.local/roster.json',
-    ], { import: 'default' })
-  : undefined
+export const rosterId = import.meta.env.DEV && import.meta.env.MODE === 'kanto' ? 'kanto' : 'gen1-6'
+const roster: Puzzle[] = rosterId === 'kanto'
+  ? await loadKantoSprites()
+  : species.map(({ dex, name }) => ({
+      dex, name, art: `${import.meta.env.BASE_URL}pokemon/${String(dex).padStart(4, '0')}.webp`,
+    }))
 
-const loadIllustrations = packs?.['./art/illustrations.local/roster.json']
-const loadKanto = packs?.['./art/kanto.local/roster.json']
-const pokemon = await (loadIllustrations ?? loadKanto)?.()
-const roster: Puzzle[] = pokemon ?? animals
-export const rosterId = loadIllustrations ? 'gen1-6' : loadKanto ? 'kanto' : 'animals'
-export const isPokemon = pokemon !== undefined
-export const starters = pokemon
-  ?.filter(({ dex }) => [1, 4, 7].includes(dex))
+export const starters = roster
+  .filter(({ dex }) => [1, 4, 7].includes(dex))
   .sort((a, b) => a.dex - b.dex)
 export const puzzleNames = roster.map(({ name }) => name)
 

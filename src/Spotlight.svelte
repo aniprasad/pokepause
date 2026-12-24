@@ -1,5 +1,4 @@
 <script lang="ts">
-  import host from './art/host.svg'
   import { generationFor, rosterId, starters, type Puzzle } from './roster'
 
   let { puzzle, playing, revealed }: {
@@ -24,18 +23,15 @@
       alt={revealed ? puzzle.name : 'Mystery silhouette'}
       draggable="false"
     />
-    {#if revealed && puzzle.dex}
+    {#if revealed}
       <span class="number">#{String(puzzle.dex).padStart(3, '0')} · Gen {generationFor(puzzle.dex)}</span>
     {/if}
-  {:else if starters}
+  {:else}
     <div class="starters">
       {#each starters as starter (starter.dex)}
         <div class="starter"><img src={starter.art} alt="" /></div>
       {/each}
     </div>
-  {:else}
-    <div class="shadow"></div>
-    <img class="mascot" src={host} alt="" />
   {/if}
 </div>
 
@@ -86,15 +82,12 @@
   .starter::before { bottom: -3%; left: 3%; width: 102%; height: 15%; }
   .starter:nth-child(2)::before { width: 79%; left: 7%; }
   .shadow { width: min(53cqw, 70cqh); height: 8%; bottom: -4%; }
-  .mascot, .subject {
+  .pixelated .subject, .pixelated .starters img { image-rendering: pixelated; }
+  .subject {
     position: relative;
     width: min(93cqw, 155cqh);
     height: 100cqh;
     object-fit: contain;
-  }
-  .mascot { animation: settle .48s ease-out; }
-  .pixelated .subject, .pixelated .starters img { image-rendering: pixelated; }
-  .subject {
     --silhouette: brightness(0) url(#ink) drop-shadow(0 2px 0 #fffbd6);
     transform-origin: 50% 80%;
   }
